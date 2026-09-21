@@ -10,7 +10,7 @@ Legenda: ⬜ todo · 🟨 w toku · ✅ zrobione · ⛔ zablokowane. `[H]` = tyl
 Repo to goły szkielet Laravela 13: brak auth, uploadu, integracji z Gemini, CI i **zero commitów** (wszystko untracked). `bootstrap/app.php` ma już `trustProxies('*')`, `config/database.php` ma WAL/busy_timeout/synchronous (zweryfikowane), `/up` health istnieje. Cel: dowieźć MVP (deadline 2026-11-04) z czterema zewnętrznymi zależnościami: **Railway, Gemini API, Google OAuth, dostawca maili** — z jawnie obsłużonymi przypadkami skrajnymi i backupem.
 
 Decyzje użytkownika (2026-09-20):
-- Auth: **starter kit Fortify (email+hasło) + Google OAuth (Socialite)** ⇒ potrzebny dostawca maili.
+- Auth: **starter kit Fortify (email+hasło) + Google OAuth (Socialite)** ⇒ ~~potrzebny dostawca maili~~. **Zmiana 2026-09-21:** brak maili w MVP (bez Resenda, bez weryfikacji e-mail i resetu hasła), do dodania później jako ulepszenie.
 - Werdykt: **job w tym samym kontenerze + polling** (`queue:work` obok serwera, UI odpytuje status).
 - Backup: **tylko backupy Railway** (bez kopii off-site). Ryzyko utraty konta/projektu Railway świadomie zaakceptowane; dokładam tanie lokalne snapshoty SQLite (Faza 6).
 
@@ -18,12 +18,12 @@ Decyzje użytkownika (2026-09-20):
 
 | # | Faza | Status | Gate wyjścia |
 |---|---|---|---|
-| 0 | Konta, decyzje, twarde bramki | ⬜ | Gemini na płatnym tierze, OAuth client, domena do maili |
-| 1 | Baseline repo, CI, konfiguracja deployu | ⬜ | CI zielone na PR, `railway.json` + `start-container.sh` w repo |
+| 0 | Konta, decyzje, twarde bramki | ✅ | OAuth client (maile odpadły z MVP; Gemini płatny tier przeniesiony do wejścia w Fazę 5) |
+| 1 | Baseline repo, CI, konfiguracja deployu | 🟨 | CI zielone na PR, `railway.json` + `start-container.sh` w repo |
 | 2 | Walking skeleton na Railway | ⬜ | Persistence check (user + plik przeżywają redeploy) |
-| 3 | Auth: Fortify + Google OAuth + maile | ⬜ | Logowanie obiema drogami działa na produkcji |
+| 3 | Auth: Fortify + Google OAuth + maile | ⬜ | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
 | 4 | Klipy: prywatny storage + upload | ⬜ | Upload 50 MB z telefonu, cudzy klip = 404 |
-| 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
+| 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | **Wejście: H3 zrobione (płatny tier).** Wyjście: p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
 | 6 | Operacje: backupy, alerty, koszty, runbook | ⬜ | Drill: restore + rollback udokumentowane |
 | 7 | Gotowość do startu | ⬜ | Checklista launchowa 100% |
 
@@ -61,6 +61,7 @@ Dlaczego: darmowy tier Gemini trenuje na Twoich danych i dopuszcza recenzję cz�
 7. Opcjonalnie zawęź klucz: APIs & Services → Credentials → klucz → **API restrictions** → Restrict key → „Generative Language API".
 
 ### H4. Klient Google OAuth (Faza 0, uzupełnienie po Fazie 2)
+**Zmiana 2026-09-21:** teraz robimy wszystko **poza „Publish app"**. Zostajemy w statusie **Testing** i dodajemy siebie w Audience → **Test users**. Publikacja wymaga linków do strony, polityki prywatności i regulaminu, więc idzie do Fazy 3 (patrz tam).
 1. W tym samym projekcie: APIs & Services → **OAuth consent screen** (w nowym UI „Google Auth Platform").
 2. Branding: nazwa aplikacji „ReferAI", e-mail wsparcia (Twój), e-mail dewelopera.
 3. Audience: **External**.
@@ -71,7 +72,8 @@ Dlaczego: darmowy tier Gemini trenuje na Twoich danych i dopuszcza recenzję cz�
    - Po Fazie 2 (gdy będziesz znać domenę Railway) dodaj: `https://<domena-railway>/auth/google/callback`.
 7. Skopiuj **Client ID** i **Client secret**. Wklej do Railway Variables jako `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` i do lokalnego `.env`.
 
-### H5. Domena i Resend (Faza 0)
+### H5. Domena i Resend (Faza 0) — POMINIĘTE w MVP (decyzja 2026-09-21)
+Do wykonania dopiero, gdy dodamy maile (weryfikacja e-mail, reset hasła). Poniższe kroki zostają jako gotowa instrukcja na później.
 1. Jeśli masz domenę, użyj jej (najlepiej subdomeny, np. `mail.twojadomena.pl`). Jeśli nie, kup dowolną u rejestratora (~10–15 zł/rok). **Bez domeny** wybieramy fallback z Fazy 0 (wyłączenie weryfikacji e-mail i resetu hasła), napisz mi o tym.
 2. resend.com → załóż konto → **Domains** → Add Domain → wpisz domenę/subdomenę, region najbliższy (EU).
 3. Resend pokaże rekordy DNS (SPF/TXT, DKIM, ewentualnie MX). Dodaj je w panelu DNS rejestratora dokładnie tak, jak podano, potem kliknij **Verify** (propagacja: kilka minut do kilku godzin).
@@ -106,7 +108,7 @@ Dlaczego: darmowy tier Gemini trenuje na Twoich danych i dopuszcza recenzję cz�
 ### Kiedy potrzebuję od Ciebie sygnału (podsumowanie)
 | Kiedy | Czynność | Co mi przekazać |
 |---|---|---|
-| Faza 0 | H1, H2, H3, H5, część H4 | „gotowe" + URL repo, adres nadawcy maili |
+| Faza 0 | H1, H2, część H4 (H3 przed Fazą 5, H5 pominięte) | „gotowe" + URL repo |
 | Faza 2 | H6, uzupełnienie H4 pkt 6 | domena Railway, „deploy poszedł" |
 | Faza 3 | Wklejenie sekretów do Railway (jeśli jeszcze nie) | „sekrety ustawione" |
 | Faza 6 | H7 | „monitor ustawiony" |
@@ -132,40 +134,38 @@ Sprawdzone 2026-09-20 w dokumentacji i źródłach Railpack/Railway/Gemini.
 
 ---
 
-## Faza 0 — Konta, decyzje, twarde bramki   Status: ⬜
+## Faza 0 — Konta, decyzje, twarde bramki   Status: ✅ (2026-09-21; Gemini płatny tier zostaje jako gate wejścia do Fazy 5)
 
-- [ ] [H] Railway: konto + weryfikacja GitHub. Plan Hobby, **hard usage limit ≈ $8** i alert e-mail ≈ $4. Koszt: start dziś ⇒ ~2,5 cyklu rozliczeniowego do 2026-11-04 ($10–15); start ok. 2026-10-01 ⇒ $5–10. Rekomendacja: Fazy 0–1 robić lokalnie, Hobby włączyć przy Fazie 2 (do sprawdzenia, czy Trial pozwoli na Fazę 2 za darmo; outbound jest tam ograniczony, więc do Fazy 5 i tak Hobby).
-- [ ] [H] **Google Cloud: projekt z billingiem (Tier 1) dla Gemini API**, klucz z AI Studio, budżet + alert w GCP, sprawdzić limity w AI Studio. Bez tego Faza 5 jest zablokowana (prywatność + EOG).
-- [ ] [H] Google OAuth client (typ Web): ekran zgody z samymi scope'ami `openid email profile`, status „In production", redirect URI dla `http://localhost:8000/auth/google/callback` i domeny produkcyjnej Railway.
-- [ ] [H] Domena własna pod maile + konto Resend + rekordy SPF/DKIM/DMARC. **Fallback, jeśli domeny nie będzie:** wyłączyć w `config/fortify.php` `emailVerification()` i `resetPasswords()` i przyjąć brak resetu hasła w MVP (Google OAuth jako droga awaryjna).
-- [ ] [H] Repo GitHub (prywatne), włączyć secret scanning + push protection.
-- [ ] [H] Rozstrzygnąć: **React czy Vue** dla kitu (domyślnie React; tech-stack dopuszcza oba).
-- [ ] [V] Potwierdzić na stronie Resend wymóg domeny i limity; potwierdzić, że aktualny model Gemini (`gemini-3.8-flash` lub nowszy) przyjmuje wideo i nie ma daty wygaszenia.
+- [x] [H] Railway: konto + CLI zalogowane (`railway whoami` potwierdza, 2026-09-21). **Plan Hobby i hard limit ≈ $8 zostają w Fazie 2** (H6), zgodnie z rekomendacją „Fazy 0–1 lokalnie, Hobby przy Fazie 2".
+- [ ] [H] **PRZESUNIĘTE do wejścia w Fazę 5 (decyzja 2026-09-20):** Google Cloud: projekt z billingiem (Tier 1) dla Gemini API, klucz z AI Studio, budżet + alert w GCP, sprawdzić limity w AI Studio. Fazy 1–4 nie używają Gemini. Do tego czasu **nie wysyłać do Gemini żadnych klipów** (darmowy tier: trenowanie + recenzja człowieka, w EOG dozwolony tylko płatny). Faza 5 jest zablokowana, dopóki to nie jest zrobione.
+- [x] [H] Google OAuth client (typ Web): ekran zgody z `openid email profile`, status **Testing** + Ty jako test user, redirect URI `http://localhost:8000/auth/google/callback` (2026-09-21). Domena produkcyjna i publikacja → Fazy 2–3.
+- [x] ~~Domena pod maile + konto Resend + SPF/DKIM/DMARC~~ **Pominięte (2026-09-21):** wybrany fallback, czyli w `config/fortify.php` wyłączone `emailVerification()` i `resetPasswords()`; brak resetu hasła w MVP (Google OAuth jako droga awaryjna). Maile wracają jako ulepszenie po MVP. Domena z OVH zostaje do użycia jako własny adres aplikacji (Faza 2).
+- [x] [H] Repo GitHub (prywatne): `marwinpl/referai`, `main` wypchnięty, `gh` i `railway` zalogowane (2026-09-20).
+- [x] [H] Secret scanning: GitHub API na `marwinpl/referai` nie zwraca statusu (typowe dla prywatnego repo na Free — Advanced Security jest płatne). **Fallback zaakceptowany:** `gitleaks` jako krok w CI, Faza 1.
+- [x] Domena: użytkownik ma ją na OVH (2026-09-20); użyjemy jej jako własnego adresu aplikacji w Fazie 2 (CNAME na Railway), nie do maili.
+- [x] [H] Rozstrzygnąć: **React czy Vue** dla kitu → **React** (2026-09-20).
+- [ ] [V] (Resend odpada.) Przed Fazą 5 potwierdzić, że aktualny model Gemini (`gemini-3.8-flash` lub nowszy) przyjmuje wideo i nie ma daty wygaszenia.
 
-**Gate:** klucz Gemini działa na płatnym projekcie, OAuth client istnieje, ścieżka maili rozstrzygnięta (domena albo fallback).
+**Gate:** OAuth client istnieje. Ścieżka maili rozstrzygnięta: brak maili w MVP. Klucz Gemini na płatnym projekcie: gate wejścia do Fazy 5, nie Fazy 0.
 
-## Faza 1 — Baseline repo, CI, konfiguracja deployu   Status: ⬜
+## Faza 1 — Baseline repo, CI, konfiguracja deployu   Status: 🟨 (2026-09-21; wszystkie pliki gotowe lokalnie, brakuje commit+push i potwierdzenia zielonego CI)
 
-- [ ] [A] Sprawdzić `.gitignore` (`.env`, `vendor`, `node_modules`, `database/*.sqlite`, `public/build`), pierwszy commit, push, ochrona `main`.
-- [ ] [A] Kit startowy: wygenerować nową aplikację z kitem (Fortify, TS, `--phpunit` — sprawdzić flagi w `laravel new --help`) w katalogu scratchpad i **przenieść** do repo (git jest pusty, więc tanio). Zachować: `config/database.php` (WAL), `bootstrap/app.php` (`trustProxies`), `.npmrc`, `context/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `composer.json` (`php ^8.4`). Dodać `laravel/socialite`.
-- [ ] [A] `.github/workflows/ci.yml`: PHP 8.4, `composer install`, `composer test` (nie gołe phpunit), `vendor/bin/pint --test`, `npm ci --ignore-scripts`, `npm run build` (łapie problemy Wayfinder/Vite przed Railway). Trigger `push` na `main` i `pull_request` (wymóg „Wait for CI").
-- [ ] [A] `railway.json`: builder `RAILPACK`, **`railpackVersion` przypięta** (własny start script jest kruchy wobec zmian upstreamu), `healthcheckPath: /up`, `healthcheckTimeout: 120`, `restartPolicyType: ON_FAILURE` z limitem prób, `drainingSeconds: 60`. Bez `preDeployCommand` (brak wolumenu w pre-deploy).
-- [ ] [A] Własny `start-container.sh` w rootcie repo (zastępuje domyślny; skopiować `IS_LARAVEL` guard i wywołanie `docker-php-entrypoint --config /Caddyfile --adapter caddyfile` z upstreamu):
-  1. `mkdir -p /data/videos /data/backups` + `chown` na użytkownika procesu, jeśli root;
-  2. `php artisan app:db-snapshot` (Faza 6) jeśli istnieje `/data/database.sqlite`;
-  3. `php artisan config:clear` (fix #719) → `migrate --force`;
-  4. `storage:link || true` → `php artisan optimize` (**bez `optimize:clear`**, fix #555);
-  5. pętla `queue:work --max-time=3600 --timeout=90` w tle i `schedule:work` w tle;
-  6. na końcu proces FrankenPHP.
-- [ ] [A] `/php.ini` (pełna kopia upstreamu ze zmianami): `upload_max_filesize=55M`, `post_max_size=60M`, `max_input_time=300`, `max_execution_time=120`, `memory_limit=256M`.
-- [ ] [A] Health: nasłuch na `DiagnosingHealth` w `AppServiceProvider` — `select 1` na SQLite + zapisywalność `/data`. Zły wolumen = nieudany deploy zamiast cichej awarii.
-- [ ] [A] `.env.example` na produkcyjne nazwy zmiennych (Gemini, Google, Resend, `CLIPS_PATH`), bez sekretów.
+- [x] [A] Sprawdzić `.gitignore` (`.env`, `vendor`, `node_modules`, `database/*.sqlite`, `public/build`) — zrobione 2026-09-21 przy okazji merge kitu; dodatkowo naprawiono, bo domyślny `.gitignore` kitu ignorował `CLAUDE.md`/`AGENTS.md`/`.claude` (ten projekt je trackuje).
+- [x] [A] Kit startowy: wygenerowany `laravel/react-starter-kit --react --phpunit` i scalony do repo (2026-09-21). Zachowano: `config/database.php` (WAL), `bootstrap/app.php` (`trustProxies`), `.npmrc`, `context/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `composer.json` (`php ^8.4`, custom `setup`/`dev`/`test` scripts). Dodano `laravel/socialite`, `laravel/fortify`, `inertiajs/inertia-laravel`, `laravel/wayfinder`, `laravel/chisel` (+ `laravel/passkeys` jako zależność Fortify), dev: `larastan/larastan`, `laravel/sail`. `composer test` (39/39) i `vendor/bin/pint --test` przechodzą. **Pozostało ręcznie:** posprzątać `Users/`, `private/`, `_probe_from_claude.txt` w roocie repo (artefakty sandboksa tej sesji — `rm -rf` było blokowane przez tryb uprawnień).
+- [x] [A] `.github/workflows/ci.yml` (2026-09-21): PHP 8.4, `composer install`, `vendor/bin/pint --test`, `npm ci --ignore-scripts`, `npm run build`, `composer test`. Trigger `push` na `main` i `pull_request`. Zastąpił domyślny `tests.yml` z kitu (odwoływał się do `composer ci:check`, którego nie mamy — zachowaliśmy prostszy `test` z CLAUDE.md). Dodany krok `gitleaks/gitleaks-action` (fallback z Fazy 0, darmowy dla repo na koncie osobistym). Akcje przypięte do SHA (konwencja z kitu), `dependabot.yml` z kitu je odświeży.
+- [x] [A] `railway.json` (2026-09-21): `RAILPACK`, `railpackVersion: "0.39.0"` (aktualny w dniu pisania), `healthcheckPath: /up`, `healthcheckTimeout: 120`, `restartPolicyType: ON_FAILURE`, `restartPolicyMaxRetries: 5`, `drainingSeconds: 60`, bez `preDeployCommand`.
+- [x] [A] `start-container.sh` (2026-09-21), oparty na źródle upstream (link w komentarzu w pliku): `mkdir -p /data/{videos,backups}` + `chown` (cel niepewny — do zweryfikowania w Fazie 2, patrz komentarz w pliku), `app:db-snapshot` jeśli istnieje i jest już zaimplementowany (no-op do Fazy 6), `config:clear` → `migrate --force`, `storage:link` → `optimize` (bez `optimize:clear`), pętla `queue:work --max-time=3600 --timeout=90` w tle + `schedule:work` w tle, na końcu `exec docker-php-entrypoint`. `chmod +x` ustawiony.
+- [x] [A] `/php.ini` (2026-09-21): pełna kopia domyślnego php.ini z Railpacka (pobrana z źródła) z nadpisanymi `upload_max_filesize=55M`, `post_max_size=60M`, `max_input_time=300`, `max_execution_time=120`, `memory_limit=256M`.
+- [x] [A] Health check (2026-09-21): listener na `DiagnosingHealth` w `AppServiceProvider` — `DB::select('select 1')` + `is_writable(dirname($database))`, tylko gdy `DB_DATABASE` jest ścieżką absolutną (czyli w produkcji; lokalnie/testowo no-op). Rzuca wyjątek zamiast cichej awarii. Test: `tests/Feature/HealthCheckTest.php`.
+- [x] [A] `.env.example` (2026-09-21): dodane `GOOGLE_CLIENT_ID/SECRET/REDIRECT_URI`, `GEMINI_API_KEY/MODEL/DAILY_CAP`, `CLIPS_PATH` (skomentowany, lokalny default z configu). Bez Resend (decyzja 2026-09-21: brak maili w MVP, `MAIL_MAILER=log`).
+- [x] [A] **Dodatkowo znalezione i naprawione (2026-09-21):** merge kitu przez `rsync` tylko dodaje/nadpisuje, nie usuwa — zostały trzy osierocone pliki starego gołego szkieletu: `vite.config.js` (wygrywał z `vite.config.ts` w kolejności rozwiązywania configu Vite, więc `npm run build` budował stary `resources/js/app.js` zamiast `resources/js/app.tsx` — manifest bez wpisu dla realnego entry pointu, 12 testów Inertii wywalało 500). Usunięte: `vite.config.js`, `resources/js/app.js`, `resources/views/welcome.blade.php` (nieużywany, trasa `/` renderuje Inertia page, nie blade view). Po naprawie: `npm run build` daje pełny manifest (dziesiątki chunków zamiast jednego pustego), `composer test` 40/40.
 
-**Gate:** CI zielone na PR; `railway.json`, `start-container.sh`, `php.ini` w repo; `composer test` lokalnie przechodzi.
+**Gate:** `railway.json`, `start-container.sh`, `php.ini` w repo ✅; `composer test` lokalnie przechodzi ✅ (40/40); `vendor/bin/pint --test` ✅. **CI zielone na PR — jeszcze nie zweryfikowane, bo nic z tego nie jest jeszcze scommitowane/wypchnięte** (agent nie commituje/pushuje bez wyraźnej prośby). Do zrobienia: przejrzeć diff, zatwierdzić commit (branch, nie `main` bezpośrednio), push, sprawdzić pierwszy przebieg CI.
 
 ## Faza 2 — Walking skeleton na Railway   Status: ⬜
 
 - [ ] [H] Projekt Railway z repo GitHub, serwis web, **wolumen na `/data`** (nie na katalog aplikacji, np. `/app/database`, bo przykryje kod — potwierdzone w [wątku](https://station.railway.com/questions/sqlite-3-on-volume-linked-to-project-ser-b0c870b8)), domena publiczna, „Wait for CI" ON, auto-deploy z `main`.
+- [ ] [H] **Własna domena aplikacji (OVH):** w Railway Settings → Networking → Custom Domain, w OVH rekord CNAME (subdomena, np. `app.`) na wartość z Railway; `APP_URL` = ta domena. W Google: dodać domenę do „Authorized domains" i zweryfikować własność w Search Console (rekord TXT w OVH). Redirect URI w Google: `https://<własna-domena>/auth/google/callback`. Subdomeny `*.up.railway.app` nie da się zweryfikować.
 - [ ] [H] Zmienne **przed pierwszym buildem**: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domena>`, `DB_CONNECTION=sqlite`, `DB_DATABASE=/data/database.sqlite`, `CLIPS_PATH=/data/videos`, `LOG_CHANNEL=stderr`, `LOG_STDERR_FORMATTER=\Monolog\Formatter\JsonFormatter`, `SESSION_SECURE_COOKIE=true`, `FILESYSTEM_DISK=local`. `RAILPACK_SKIP_MIGRATIONS` nie ustawiać. **Nie seedować.**
 - [ ] [V] Log buildu: PHP 8.4, Vite + Wayfinder przeszły, `pdo_sqlite` dostępne (dowód: migracja przeszła).
 - [ ] [V] Migracja trafiła w `/data/database.sqlite`, a nie w `database/database.sqlite` (#719).
@@ -186,13 +186,16 @@ Sprawdzone 2026-09-20 w dokumentacji i źródłach Railpack/Railway/Gemini.
 - [ ] [A] **Łączenie kont:** ten sam e-mail przez Google i hasło → łączyć tylko jeśli Google zwraca `email_verified` (zapobiega przejęciu konta); w przeciwnym razie odmowa z komunikatem.
 - [ ] [A] Użytkownik z Google bez hasła: obsłużyć „ustaw hasło"/reset (kit zakłada hasło). Sprawdzić `MustVerifyEmail` — konta z Google oznaczać jako zweryfikowane.
 - [ ] [A] Odmowa na ekranie zgody (`access_denied`), wygasły/podmieniony `state`, brak e-maila w odpowiedzi → czytelny błąd i powrót do logowania, bez 500.
-- [ ] [A] Resend: `resend/resend-php`, `MAIL_MAILER=resend`, `MAIL_FROM_ADDRESS` z własnej domeny. Maile (weryfikacja, reset) wysyłane przez kolejkę (`ShouldQueue`), żeby padnięcie Resenda nie blokowało rejestracji; `failover` na `log` w razie awarii.
+- [ ] [A] ~~Resend~~ **Odłożone (2026-09-21).** W miejsce tego: `MAIL_MAILER=log`, wyłączone `emailVerification()` i `resetPasswords()` w `config/fortify.php`, usunięty link „Nie pamiętasz hasła" z UI kitu.
+- [ ] [A] **Przejęcie konta bez weryfikacji e-mail:** ktoś może zarejestrować hasłem cudzy adres, zanim właściciel zaloguje się przez Google, a wtedy łączenie kont oddałoby mu dostęp. Do rozstrzygnięcia przy implementacji, rekomendacja: przy logowaniu Google na istniejące konto hasłowe **unieważnić hasło i sesje tego konta** przed połączeniem (albo nie łączyć automatycznie).
 - [ ] [A] Rate limit logowania (Fortify `login` limiter) — działa tylko, jeśli cache nie jest czyszczony przy starcie (naprawione w Fazie 1).
-- [ ] [H] Sekrety w Railway: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `GOOGLE_REDIRECT_URI` = `${APP_URL}/auth/google/callback`.
+- [ ] [A] **Strony `/privacy` i `/terms`** (publiczne, bez logowania): wersja robocza na podstawie faktów o aplikacji (dane konta z Google/hasła, klipy, przetwarzanie przez Gemini API, hosting Railway, usuwanie danych). Potrzebne od Ciebie: kto jest administratorem danych (imię i nazwisko lub firma) i e-mail kontaktowy. To nie jest porada prawna; treść finalizujemy w Fazie 6.
+- [ ] [H] **Publikacja aplikacji OAuth** (Audience → Publish app → „In production"): w Branding podać stronę główną = `https://<własna-domena>`, politykę = `/privacy`, regulamin = `/terms`, domenę w Authorized domains. Robić dopiero po wdrożeniu tych stron na produkcji.
+- [ ] [H] Sekrety w Railway: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` = `${APP_URL}/auth/google/callback`.
 - [ ] [A] Testy: `Socialite::fake()`, `Mail::fake()`, konflikt kont, brak e-maila, odmowa zgody.
-- [ ] [V] Na produkcji: rejestracja + mail weryfikacyjny dociera (sprawdzić spam/DKIM), reset hasła, logowanie Google, wylogowanie, sesja przeżywa redeploy (sesje w SQLite na woluminie).
+- [ ] [V] Na produkcji: rejestracja hasłem, logowanie Google, wylogowanie, sesja przeżywa redeploy (sesje w SQLite na woluminie).
 
-**Ryzyka:** niezgodność `redirect_uri` (schemat http za proxy — `trustProxies` już jest; zmiana domeny wymaga aktualizacji w Google); limit 100 maili/dzień w Resend przy skoku rejestracji.
+**Ryzyka:** niezgodność `redirect_uri` (schemat http za proxy — `trustProxies` już jest; zmiana domeny wymaga aktualizacji w Google); przejęcie konta przez rejestrację cudzego e-maila (brak weryfikacji), patrz punkt wyżej.
 
 ## Faza 4 — Klipy: prywatny storage i upload   Status: ⬜
 
@@ -239,7 +242,7 @@ Sprawdzone 2026-09-20 w dokumentacji i źródłach Railpack/Railway/Gemini.
 - [ ] [A] Runbook `context/changes/deployment/runbook.md`: deploy, rollback (`git revert`), restore snapshotu, restore z backupu Railway (nowy wolumen, poprzedni zostaje odmontowany), rotacja sekretów, „aplikacja w crash-loopie po migracji", „dysk pełny", „Gemini 429/403".
 - [ ] [A] Granica dostępu agenta wg CLAUDE.md: agent może `railway up`/`redeploy`/`logs`; **człowiek** robi rotację sekretów, usuwanie serwisu/wolumenu, dashboardowy rollback. Jeśli potrzebny token CI: tylko `RAILWAY_TOKEN` (project token, jedno środowisko), w GitHub Secrets.
 - [ ] [V] **Drill restore:** przywrócić snapshot na kopii (lokalnie), sprawdzić integralność (`PRAGMA integrity_check`); raz przećwiczyć restore z backupu Railway na środowisku testowym, jeśli koszt na to pozwala.
-- [ ] [A] Prywatność/zgodność (PRD open question + EOG): informacja przy uploadzie „klip zostanie przesłany do Google Gemini API do analizy", regulamin (prawa do klipów), akcja „usuń moje dane" (konto + pliki + rekordy).
+- [ ] [A] Prywatność/zgodność (PRD open question + EOG; strony `/privacy` i `/terms` powstają już w Fazie 3, tu finalizacja treści): informacja przy uploadzie „klip zostanie przesłany do Google Gemini API do analizy", regulamin (prawa do klipów), akcja „usuń moje dane" (konto + pliki + rekordy).
 
 **Gate:** runbook napisany, snapshot działa, restore przećwiczony, alerty ustawione.
 
@@ -274,7 +277,7 @@ Sprawdzone 2026-09-20 w dokumentacji i źródłach Railpack/Railway/Gemini.
 | E15 | Cudzy klip po URL | Policy, 404 | 4 | [ ] |
 | E16 | Wideo nie gra na iOS | `response()->file()` z Range | 4 | [ ] |
 | E17 | Konflikt kont Google/hasło | Łączenie tylko przy `email_verified` | 3 | [ ] |
-| E18 | Resend padł / limit 100/dzień | Kolejka + failover na `log`, komunikat | 3 | [ ] |
+| E18 | ~~Resend padł / limit 100/dzień~~ | N/A w MVP (brak maili) | – | – |
 | E19 | Cache czyszczony po deployu | Własny start script bez `optimize:clear` | 1 | [ ] |
 | E20 | Blokada SQLite (worker + web) | WAL + `busy_timeout` 5000, brak transakcji wokół HTTP | 5 | [ ] |
 | E21 | Nieaktualny model Gemini (wygaszenie) | Model w env, check przy wdrożeniu i co miesiąc | 5, 6 | [ ] |
