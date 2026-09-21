@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import GoogleAuthButton from '@/components/google-auth-button';
 
 type Props = {
     passwordRules: string;
@@ -17,6 +18,17 @@ export default function Register({ passwordRules }: Props) {
     return (
         <>
             <Head title="Register" />
+
+            <div className="mb-6 flex flex-col gap-6">
+                <GoogleAuthButton />
+
+                <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+                    <span className="relative z-10 bg-background px-2 text-muted-foreground">
+                        Or continue with email
+                    </span>
+                </div>
+            </div>
+
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}

@@ -4,7 +4,15 @@ import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
-import { send } from '@/routes/verification';
+
+// Not `import { send } from '@/routes/verification'`: Wayfinder only
+// generates route helpers for routes Fortify actually registers, and
+// emailVerification() is disabled for the MVP (no mail provider yet — see
+// context/changes/deployment/deployment-plan.md, Faza 3). This page itself
+// is unreachable while that's the case; the literal path keeps the build
+// green and matches Fortify's route (routes/routes.php) if mail — and this
+// page — comes back later.
+const send = { form: () => ({ action: '/email/verification-notification', method: 'post' as const }) };
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (

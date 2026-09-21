@@ -22,7 +22,7 @@ Decyzje użytkownika (2026-09-20):
 | 0 | Konta, decyzje, twarde bramki | ✅ | OAuth client (maile odpadły z MVP; Gemini płatny tier przeniesiony do wejścia w Fazę 5) |
 | 1 | Baseline repo, CI, konfiguracja deployu | ✅ | CI zielone na PR (`marwinpl/referai#1`), `railway.json` + `start-container.sh` w repo |
 | 2 | Walking skeleton na Railway | ✅ | Persistence check (user + plik przeżywają redeploy) |
-| 3 | Auth: Fortify + Google OAuth + maile | ⬜ | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
+| 3 | Auth: Fortify + Google OAuth + maile | 🟨 | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
 | 4 | Klipy: prywatny storage + upload | ⬜ | Upload 50 MB z telefonu, cudzy klip = 404 |
 | 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | **Wejście: H3 zrobione (płatny tier) ORAZ Railway na planie Hobby** (decyzja 2026-09-21 niżej). Wyjście: p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
 | 6 | Operacje: backupy, alerty, koszty, runbook | ⬜ | Drill: restore + rollback udokumentowane |
@@ -191,22 +191,22 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 
 **Gate:** persistence check zaliczony ✅; rollback drill świadomie pominięty (decyzja użytkownika 2026-09-21, koszt/czas > wartość dla solo-MVP); FrankenPHP thread test w toku; ustalenia 3, 4, 7, 10 rozstrzygnięte i zapisane w `deployment-plan.md` ✅.
 
-## Faza 3 — Auth: Fortify + Google OAuth + maile   Status: ⬜
+## Faza 3 — Auth: Fortify + Google OAuth + maile   Status: 🟨 (2026-09-21; cały kod + testy gotowe lokalnie, PR w toku; blokują dwa punkty [H] — sekrety w Railway i publikacja appki OAuth)
 
-- [ ] [A] Google OAuth przez Socialite: `config/services.php`, trasy `/auth/google/redirect` i `/callback`, kolumna `google_id` (nullable, unikalna).
-- [ ] [A] **Łączenie kont:** ten sam e-mail przez Google i hasło → łączyć tylko jeśli Google zwraca `email_verified` (zapobiega przejęciu konta); w przeciwnym razie odmowa z komunikatem.
-- [ ] [A] Użytkownik z Google bez hasła: obsłużyć „ustaw hasło"/reset (kit zakłada hasło). Sprawdzić `MustVerifyEmail` — konta z Google oznaczać jako zweryfikowane.
-- [ ] [A] Odmowa na ekranie zgody (`access_denied`), wygasły/podmieniony `state`, brak e-maila w odpowiedzi → czytelny błąd i powrót do logowania, bez 500.
-- [ ] [A] ~~Resend~~ **Odłożone (2026-09-21).** W miejsce tego: `MAIL_MAILER=log`, wyłączone `emailVerification()` i `resetPasswords()` w `config/fortify.php`, usunięty link „Nie pamiętasz hasła" z UI kitu.
-- [ ] [A] **Przejęcie konta bez weryfikacji e-mail:** ktoś może zarejestrować hasłem cudzy adres, zanim właściciel zaloguje się przez Google, a wtedy łączenie kont oddałoby mu dostęp. Do rozstrzygnięcia przy implementacji, rekomendacja: przy logowaniu Google na istniejące konto hasłowe **unieważnić hasło i sesje tego konta** przed połączeniem (albo nie łączyć automatycznie).
-- [ ] [A] Rate limit logowania (Fortify `login` limiter) — działa tylko, jeśli cache nie jest czyszczony przy starcie (naprawione w Fazie 1).
-- [ ] [A] **Strony `/privacy` i `/terms`** (publiczne, bez logowania): wersja robocza na podstawie faktów o aplikacji (dane konta z Google/hasła, klipy, przetwarzanie przez Gemini API, hosting Railway, usuwanie danych). Potrzebne od Ciebie: kto jest administratorem danych (imię i nazwisko lub firma) i e-mail kontaktowy. To nie jest porada prawna; treść finalizujemy w Fazie 6.
-- [ ] [H] **Publikacja aplikacji OAuth** (Audience → Publish app → „In production"): w Branding podać stronę główną = `https://<własna-domena>`, politykę = `/privacy`, regulamin = `/terms`, domenę w Authorized domains. Robić dopiero po wdrożeniu tych stron na produkcji.
-- [ ] [H] Sekrety w Railway: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` = `${APP_URL}/auth/google/callback`.
-- [ ] [A] Testy: `Socialite::fake()`, `Mail::fake()`, konflikt kont, brak e-maila, odmowa zgody.
-- [ ] [V] Na produkcji: rejestracja hasłem, logowanie Google, wylogowanie, sesja przeżywa redeploy (sesje w SQLite na woluminie).
+- [x] [A] Google OAuth przez Socialite: `config/services.php` (`google.client_id/client_secret/redirect`), `App\Http\Controllers\Auth\GoogleAuthController` z akcjami `redirect`/`callback`, trasy `GET /auth/google/redirect` i `GET /auth/google/callback` (middleware `guest`), migracja `google_id` (`string`, nullable, unikalna, po `email`). Przycisk „Continue with Google" (nowy `GoogleAuthButton` + `GoogleIcon`) dodany na `/login` i `/register`.
+- [x] [A] **Łączenie kont:** `findOrLinkUser()` wymaga `email_verified === true` z raw payloadu Google (`Arr::get($googleUser->getRaw(), 'email_verified')`) zarówno przy tworzeniu nowego konta, jak i przy łączeniu z istniejącym — w przeciwnym razie logowanie jest odrzucane z komunikatem, zero konta nie zostaje utworzone/zmienione.
+- [x] [A] **Przejęcie konta bez weryfikacji e-mail:** zaimplementowana rekomendacja z planu — przy logowaniu Google na istniejące konto hasłowe: `forceFill` nowego `google_id` + losowe, nigdy nieujawnione hasło (unieważnia stare) + `DB::table('sessions')->where('user_id', ...)->delete()` (zabija inne aktywne sesje) **przed** zalogowaniem. Pokryte testem (`test_google_login_links_an_existing_password_account_and_invalidates_its_password`).
+- [x] [A] Użytkownik z Google bez hasła: dostaje losowe, zahaszowane hasło (`Str::random(64)` przez cast `hashed`) tylko po to, by spełnić `NOT NULL` — **świadomie brak flow „ustaw hasło"** w MVP, bo `resetPasswords()` jest wyłączone; jedyna droga logowania na takie konto to Google. Do dodania razem z mailem po MVP.
+- [x] [A] Odmowa na ekranie zgody (`?error=...`), wygasły/podmieniony `state` (`InvalidStateException`), brak e-maila w odpowiedzi Google, inny nieoczekiwany wyjątek → wszystkie łapane, przekierowanie na `/login` z czytelnym komunikatem (`google_error`, osobny od Fortify `status`, renderowany na czerwono), zero 500. Pokryte testami.
+- [x] [A] ~~Resend~~ **Odłożone (2026-09-21, potwierdzone w kodzie).** `Features::resetPasswords()` i `Features::emailVerification()` usunięte z `config/fortify.php`. Link „Forgot your password?" na `/login` znika automatycznie (`canResetPassword` = `Features::enabled(...)` = `false`), bez ręcznej edycji UI. `MAIL_MAILER=log` już było ustawione w Fazie 1.
+- [x] [A] Rate limit logowania: bez zmian, już działa (naprawione w Fazie 1 przez brak `optimize:clear` w `start-container.sh`).
+- [x] [A] **Strony `/privacy` i `/terms`** (`resources/js/pages/legal/*`, trasy publiczne bez middleware `auth`, layout `null` jak `welcome` — dodany case w `app.tsx`): wersja robocza po polsku, pokrywa dane konta (hasło/Google), klipy, Gemini API na płatnym tierze, hosting Railway, prawo do usunięcia danych. **Zostały dwa `[DO UZUPEŁNIENIA]` placeholdery** (administrator danych: imię/nazwa firmy + e-mail kontaktowy) — potrzebne od Ciebie przed Fazą 6/publikacją OAuth. Testy: strony zwracają 200 bez logowania.
+- [ ] [H] **Publikacja aplikacji OAuth** (Audience → Publish app → „In production"): w Branding: strona główna = `https://referai-production.up.railway.app` (własna domena pominięta, patrz Faza 2), polityka = `/privacy`, regulamin = `/terms`, domena w Authorized domains. **Blokowane do:** (a) merge + deploy tego PR-a, (b) uzupełnienia dwóch placeholderów wyżej.
+- [ ] [H] **Sekrety w Railway:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://referai-production.up.railway.app/auth/google/callback`. Wartości są już w lokalnym `.env` — zgodnie z zasadą sekretów w tym planie, wklej je sam w Railway Variables (albo daj znać, to zrobię z Twoją jednorazową zgodą, bez wypisywania wartości w czacie).
+- [x] [A] Testy: `tests/Feature/Auth/GoogleAuthenticationTest.php` (7 przypadków: redirect, nowe konto, istniejące konto po `google_id`, odmowa niezweryfikowanego e-maila, przejęcie+unieważnienie hasła/sesji, `access_denied`, wygasły `state`, brak e-maila) + `tests/Feature/LegalPagesTest.php`. `Mail::fake()` niepotrzebne — MVP nie wysyła maili. Pełny `composer test`: 37 passed, 13 skipped (wyłączone feature'y Fortify), `pint`/`tsc`/`npm run build` zielone.
+- [ ] [V] Na produkcji: rejestracja hasłem, logowanie Google, wylogowanie, sesja przeżywa redeploy (sesje w SQLite na woluminie) — po deployu tego PR-a i ustawieniu sekretów wyżej.
 
-**Ryzyka:** niezgodność `redirect_uri` (schemat http za proxy — `trustProxies` już jest; zmiana domeny wymaga aktualizacji w Google); przejęcie konta przez rejestrację cudzego e-maila (brak weryfikacji), patrz punkt wyżej.
+**Ryzyka:** niezgodność `redirect_uri` (schemat http za proxy — `trustProxies` już jest; zmiana domeny wymaga aktualizacji w Google) — nieaktualne teraz, bo domena Railway zostaje na stałe (Faza 2); przejęcie konta przez rejestrację cudzego e-maila — zaadresowane wyżej (invalidate + kill sessions on link).
 
 ## Faza 4 — Klipy: prywatny storage i upload   Status: ⬜
 

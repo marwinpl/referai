@@ -5,7 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { update } from '@/routes/password';
+
+// Not `import { update } from '@/routes/password'`: Wayfinder only generates
+// route helpers for routes Fortify actually registers, and resetPasswords()
+// is disabled for the MVP (no mail provider yet — see
+// context/changes/deployment/deployment-plan.md, Faza 3). This page is
+// unreachable while that's the case; the literal matches Fortify's route
+// (routes/routes.php, `password.update`) if password reset comes back.
+const update = { form: () => ({ action: '/reset-password', method: 'post' as const }) };
 
 type Props = {
     token: string;
