@@ -21,7 +21,7 @@ Decyzje użytkownika (2026-09-20):
 |---|---|---|---|
 | 0 | Konta, decyzje, twarde bramki | ✅ | OAuth client (maile odpadły z MVP; Gemini płatny tier przeniesiony do wejścia w Fazę 5) |
 | 1 | Baseline repo, CI, konfiguracja deployu | ✅ | CI zielone na PR (`marwinpl/referai#1`), `railway.json` + `start-container.sh` w repo |
-| 2 | Walking skeleton na Railway | 🟨 | Persistence check (user + plik przeżywają redeploy) |
+| 2 | Walking skeleton na Railway | ✅ | Persistence check (user + plik przeżywają redeploy) |
 | 3 | Auth: Fortify + Google OAuth + maile | ⬜ | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
 | 4 | Klipy: prywatny storage + upload | ⬜ | Upload 50 MB z telefonu, cudzy klip = 404 |
 | 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | **Wejście: H3 zrobione (płatny tier) ORAZ Railway na planie Hobby** (decyzja 2026-09-21 niżej). Wyjście: p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
@@ -169,7 +169,7 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 
 **Do zrobienia (poza Fazą 1, nieblokujące):** merge PR do `main`; adnotacja CI ostrzega, że `actions/cache`, `actions/checkout`, `actions/setup-node` w przypiętych SHA celują jeszcze w Node 20 (na razie wymuszony Node 24 przez runner, nie błąd) — `dependabot.yml` z kitu powinien to sam podbić.
 
-## Faza 2 — Walking skeleton na Railway   Status: 🟨 (2026-09-21; projekt `rare-curiosity`/serwis `referai` na Railway, persistence check dla usera zaliczony, kilka punktów [V] i jeden [H] jeszcze otwarte — patrz niżej)
+## Faza 2 — Walking skeleton na Railway   Status: ✅ (2026-09-21; projekt `rare-curiosity`/serwis `referai` na Railway, wszystkie blokujące punkty zamknięte, domena własna i rollback drill świadomie pominięte, patrz niżej)
 
 - [x] [H] Projekt Railway z repo GitHub, serwis web (`referai`, projekt `rare-curiosity`), **wolumen na `/data`** (`referai-volume-Br_x`, potwierdzone `mountPath: /data` przez `railway volume list --json`), domena publiczna `referai-production.up.railway.app` (2026-09-21). **Nie zweryfikowane jeszcze:** „Wait for CI" ON i trigger `main` (Settings → Source/Deploy) — do sprawdzenia w panelu. **Nowy gap znaleziony:** metadata deploymentu pokazuje `"plan": "trial"` — upgrade do **Hobby** (H6 pkt 1) najwyraźniej nie został jeszcze zrobiony, mimo że Faza 0 go tam przesunęła. Wolumen ma limit 500 MB (pułap Trial/Free z `infrastructure.md`), nie 5 GB Hobby. Trial ogranicza też outbound network do czasu weryfikacji GitHub — nieblokujące teraz (bez Gemini), ale **twardy blocker wejścia do Fazy 5**.
 - [x] [H] ~~Własna domena aplikacji (OVH)~~ **Pominięte, decyzja użytkownika (2026-09-21):** koszt/zachód nie uzasadnione dla MVP. Aplikacja zostaje na `referai-production.up.railway.app`; `APP_URL` i redirect URI w Google używają tej domeny (H4 pkt 6 zaktualizowane niżej). Do rewizji, jeśli produkt wyjdzie poza testy.
