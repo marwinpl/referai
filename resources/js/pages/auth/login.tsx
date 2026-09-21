@@ -9,20 +9,46 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
-import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
+import GoogleAuthButton from '@/components/google-auth-button';
+
+// Not `import { request } from '@/routes/password'`: Wayfinder only
+// generates route helpers for routes Fortify actually registers, and
+// resetPasswords() is disabled for the MVP (no mail provider yet — see
+// context/changes/deployment/deployment-plan.md, Faza 3). `canResetPassword`
+// is always false below while that's the case, so this literal is dead code
+// today; it matches Fortify's route (routes/routes.php, `password.request`)
+// if password reset comes back.
+const request = () => '/forgot-password';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    googleError?: string;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, googleError }: Props) {
     return (
         <>
             <Head title="Log in" />
 
             <PasskeyVerify />
+
+            {googleError && (
+                <div className="mb-4 text-center text-sm font-medium text-destructive">
+                    {googleError}
+                </div>
+            )}
+
+            <div className="mb-6 flex flex-col gap-6">
+                <GoogleAuthButton />
+
+                <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+                    <span className="relative z-10 bg-background px-2 text-muted-foreground">
+                        Or continue with email
+                    </span>
+                </div>
+            </div>
 
             <Form
                 {...store.form()}

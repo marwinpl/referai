@@ -9,7 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
-import { send } from '@/routes/verification';
+
+// Not `import { send } from '@/routes/verification'`: Wayfinder only
+// generates route helpers for routes Fortify actually registers, and
+// emailVerification() is disabled for the MVP (no mail provider yet — see
+// context/changes/deployment/deployment-plan.md, Faza 3). `mustVerifyEmail`
+// is always false below while that's the case, so this literal is dead code
+// today; it matches Fortify's route (routes/routes.php) if mail comes back.
+const send = () => '/email/verification-notification';
 
 type PageProps = {
     auth: Auth;

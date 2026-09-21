@@ -162,8 +162,10 @@ return [
 
     'features' => [
         Features::registration(),
-        Features::resetPasswords(),
-        Features::emailVerification(),
+        // resetPasswords() and emailVerification() need an outbound mail
+        // provider, which is out of scope for the MVP (decision 2026-09-21,
+        // see context/changes/deployment/deployment-plan.md, Faza 3).
+        // Google OAuth is the account-recovery path in the meantime.
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
