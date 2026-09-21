@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+  # gitleaks-action lists PR commits via the API on pull_request events.
+  pull-requests: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v7.0.1
+        with:
+          persist-credentials: false
+          # gitleaks-action needs the full history to resolve the PR's
+          # commit range; a shallow clone makes it fail with "unknown
+          # revision" on the base commit's parent.
+          fetch-depth: 0
+
+      - name: Gitleaks (secret scan)
+        # Fallback for secret scanning: GitHub Advanced Security isn't
+        # available on this private repo's free plan (deployment-plan.md
+        # Faza 0). Free for personal-account repos, no license needed.
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: mbstring, pdo, pdo_sqlite, sqlite3, bcmath, intl, gd, zip, fileinfo, curl
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Cache Composer packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Copy .env and generate app key
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Lint (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Install JS dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build frontend assets
+        # Also catches Wayfinder/Vite build breakage before it reaches
+        # Railway (deployment-plan.md, ustalenie #10).
+        run: npm run build
+
+      - name: Run tests
+        # Always `composer test`, never bare phpunit — see CLAUDE.md.
+        run: composer test
