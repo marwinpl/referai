@@ -48,7 +48,7 @@ Polecenia interaktywne uruchamiaj w tej sesji z prefiksem `!`, np. `! railway lo
 1. Wejdź na github.com/new. Nazwa: `refer-ai`, widoczność **Private**, **bez** README, .gitignore i licencji (repo lokalne ma już własne pliki).
 2. Po utworzeniu: Settings → Code security → włącz **Secret scanning** i **Push protection**.
 3. Napisz mi „repo gotowe" i podaj URL (np. `git@github.com:<login>/refer-ai.git`). Ja dodam remote i zrobię pierwszy commit.
-4. Po pierwszym zielonym CI (Faza 1): Settings → Branches → Add branch protection rule dla `main` → zaznacz „Require status checks to pass" i wybierz job z CI.
+4. Po pierwszym zielonym CI (Faza 1): Settings → Branches → Add branch protection rule dla `main` → zaznacz „Require status checks to pass" i wybierz job z CI. **Zweryfikowane 2026-09-21: reguła zapisuje się, ale GitHub informuje, że nie będzie egzekwowana, dopóki repo jest prywatne** — wymagane status checks na prywatnym repo to funkcja GitHub Pro (4 USD/mies. dla konta osobistego); na Free działa tylko na repo publicznym. Ten sam wzorzec co Advanced Security/secret scanning wyżej. **Decyzja użytkownika (2026-09-21):** zaakceptowane jako udokumentowane ryzyko (solo-dev, budżet MVP już obciążony Railway + płatnym Gemini) + darmowy lokalny fallback: pre-push hook (`.githooks/pre-push`, aktywowany przez `git config core.hooksPath .githooks`) blokujący bezpośredni `git push` na `main` z tej maszyny. Chroni tylko lokalnie i tylko bez `--no-verify` — do rozważenia GitHub Pro, jeśli dojdzie drugi kontrybutor.
 
 ### H3. Google Cloud + klucz Gemini na PŁATNYM tierze (Faza 0, twardy gate)
 Dlaczego: darmowy tier Gemini trenuje na Twoich danych i dopuszcza recenzję człowieka, a w Polsce (EOG) wolno używać tylko płatnego. Klipy mają być prywatne.
