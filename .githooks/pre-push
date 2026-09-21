@@ -1,0 +1,27 @@
+#!/bin/bash
+#
+# Soft safeguard for direct pushes to main.
+#
+# GitHub's branch protection ("require status checks to pass") is
+# configured on this repo but NOT enforced — that requires GitHub Pro on
+# a private repo (see context/changes/deployment/deployment-plan.md,
+# Faza 1). This hook is the local-only substitute: it blocks `git push`
+# to `main` from this machine, so the branch -> PR -> green CI -> merge
+# workflow stays the default path instead of relying purely on habit.
+#
+# It only protects this machine, and `git push --no-verify` bypasses it.
+# Enable it after cloning with: git config core.hooksPath .githooks
+
+remote="$1"
+protected_ref="refs/heads/main"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$protected_ref" ] && [ -z "$ALLOW_MAIN_PUSH" ]; then
+    echo "error: direct push to main is blocked by .githooks/pre-push." >&2
+    echo "       Use a branch + PR so CI runs before this lands on main." >&2
+    echo "       One-off override: ALLOW_MAIN_PUSH=1 git push ..." >&2
+    exit 1
+  fi
+done
+
+exit 0
