@@ -20,6 +20,10 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v7.0.1
         with:
           persist-credentials: false
+          # gitleaks-action needs the full history to resolve the PR's
+          # commit range; a shallow clone makes it fail with "unknown
+          # revision" on the base commit's parent.
+          fetch-depth: 0
 
       - name: Gitleaks (secret scan)
         # Fallback for secret scanning: GitHub Advanced Security isn't
