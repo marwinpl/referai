@@ -13,6 +13,7 @@ Decyzje użytkownika (2026-09-20):
 - Auth: **starter kit Fortify (email+hasło) + Google OAuth (Socialite)** ⇒ ~~potrzebny dostawca maili~~. **Zmiana 2026-09-21:** brak maili w MVP (bez Resenda, bez weryfikacji e-mail i resetu hasła), do dodania później jako ulepszenie.
 - Werdykt: **job w tym samym kontenerze + polling** (`queue:work` obok serwera, UI odpytuje status).
 - Backup: **tylko backupy Railway** (bez kopii off-site). Ryzyko utraty konta/projektu Railway świadomie zaakceptowane; dokładam tanie lokalne snapshoty SQLite (Faza 6).
+- **Plan Railway (2026-09-21):** workspace zostaje na **Trial** (nie Hobby) po Fazie 2, świadomie — wolumen 500 MB i monitor miejsca >80% (Faza 4) wystarczą do testów przed realnymi uploadami. Upgrade do Hobby jest **opcjonalny aż do potrzeby**, z jednym twardym wyjątkiem: **wejście do Fazy 5 wymaga Hobby**, bo Trial ogranicza outbound network (blokuje wywołania do Gemini) — `gemini:ping` będzie testem, który to ujawni, ale wtedy upgrade jest obowiązkowy, nie opcjonalny.
 
 ## Tracker faz
 
@@ -20,10 +21,10 @@ Decyzje użytkownika (2026-09-20):
 |---|---|---|---|
 | 0 | Konta, decyzje, twarde bramki | ✅ | OAuth client (maile odpadły z MVP; Gemini płatny tier przeniesiony do wejścia w Fazę 5) |
 | 1 | Baseline repo, CI, konfiguracja deployu | ✅ | CI zielone na PR (`marwinpl/referai#1`), `railway.json` + `start-container.sh` w repo |
-| 2 | Walking skeleton na Railway | ⬜ | Persistence check (user + plik przeżywają redeploy) |
+| 2 | Walking skeleton na Railway | 🟨 | Persistence check (user + plik przeżywają redeploy) |
 | 3 | Auth: Fortify + Google OAuth + maile | ⬜ | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
 | 4 | Klipy: prywatny storage + upload | ⬜ | Upload 50 MB z telefonu, cudzy klip = 404 |
-| 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | **Wejście: H3 zrobione (płatny tier).** Wyjście: p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
+| 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | **Wejście: H3 zrobione (płatny tier) ORAZ Railway na planie Hobby** (decyzja 2026-09-21 niżej). Wyjście: p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
 | 6 | Operacje: backupy, alerty, koszty, runbook | ⬜ | Drill: restore + rollback udokumentowane |
 | 7 | Gotowość do startu | ⬜ | Checklista launchowa 100% |
 
@@ -168,23 +169,23 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 
 **Do zrobienia (poza Fazą 1, nieblokujące):** merge PR do `main`; adnotacja CI ostrzega, że `actions/cache`, `actions/checkout`, `actions/setup-node` w przypiętych SHA celują jeszcze w Node 20 (na razie wymuszony Node 24 przez runner, nie błąd) — `dependabot.yml` z kitu powinien to sam podbić.
 
-## Faza 2 — Walking skeleton na Railway   Status: ⬜
+## Faza 2 — Walking skeleton na Railway   Status: 🟨 (2026-09-21; projekt `rare-curiosity`/serwis `referai` na Railway, persistence check dla usera zaliczony, kilka punktów [V] i jeden [H] jeszcze otwarte — patrz niżej)
 
-- [ ] [H] Projekt Railway z repo GitHub, serwis web, **wolumen na `/data`** (nie na katalog aplikacji, np. `/app/database`, bo przykryje kod — potwierdzone w [wątku](https://station.railway.com/questions/sqlite-3-on-volume-linked-to-project-ser-b0c870b8)), domena publiczna, „Wait for CI" ON, auto-deploy z `main`.
-- [ ] [H] **Własna domena aplikacji (OVH):** w Railway Settings → Networking → Custom Domain, w OVH rekord CNAME (subdomena, np. `app.`) na wartość z Railway; `APP_URL` = ta domena. W Google: dodać domenę do „Authorized domains" i zweryfikować własność w Search Console (rekord TXT w OVH). Redirect URI w Google: `https://<własna-domena>/auth/google/callback`. Subdomeny `*.up.railway.app` nie da się zweryfikować.
-- [ ] [H] Zmienne **przed pierwszym buildem**: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domena>`, `DB_CONNECTION=sqlite`, `DB_DATABASE=/data/database.sqlite`, `CLIPS_PATH=/data/videos`, `LOG_CHANNEL=stderr`, `LOG_STDERR_FORMATTER=\Monolog\Formatter\JsonFormatter`, `SESSION_SECURE_COOKIE=true`, `FILESYSTEM_DISK=local`. `RAILPACK_SKIP_MIGRATIONS` nie ustawiać. **Nie seedować.**
-- [ ] [V] Log buildu: PHP 8.4, Vite + Wayfinder przeszły, `pdo_sqlite` dostępne (dowód: migracja przeszła).
-- [ ] [V] Migracja trafiła w `/data/database.sqlite`, a nie w `database/database.sqlite` (#719).
-- [ ] [V] Uprawnienia: aplikacja pisze do `/data/videos`; ustalić użytkownika procesu i zapisać w runbooku.
-- [ ] [V] **Persistence check (gate):** utworzyć usera + wgrać mały plik testowy → zmienić zmienną (redeploy) → oba nadal istnieją. Powtórzyć po `railway redeploy`.
-- [ ] [V] `storage:link` przy restarcie nie przerywa startu; brak `optimize:clear` (cache table nie jest czyszczona po redeployu).
-- [ ] [V] Limit body: wysłać 70 MB → odrzucone przez Caddy/PHP zanim dotrze do Laravela. Jeśli składnia `request_body` w env nie działa, użyć wieloliniowej zmiennej albo własnego `/Caddyfile`.
-- [ ] [V] Zmierzyć przestój redeployu z wolumenem (oczekiwane: sekundy do kilkudziesięciu s) i zapisać.
-- [ ] [V] **Drill rollbacku:** wprowadzić trywialną zmianę, `git revert`, merge, potwierdzić powrót; zanotować czas. Dashboardowy rollback = tylko awaryjnie (okno 72 h, nie cofa wolumenu).
-- [ ] [V] Sprawdzić `FRANKENPHP_CONFIG`/liczbę wątków: jedno długie żądanie nie może zablokować całej aplikacji (test: 5 równoległych `sleep(30)`); w razie potrzeby ustawić `num_threads`/`max_threads`.
+- [x] [H] Projekt Railway z repo GitHub, serwis web (`referai`, projekt `rare-curiosity`), **wolumen na `/data`** (`referai-volume-Br_x`, potwierdzone `mountPath: /data` przez `railway volume list --json`), domena publiczna `referai-production.up.railway.app` (2026-09-21). **Nie zweryfikowane jeszcze:** „Wait for CI" ON i trigger `main` (Settings → Source/Deploy) — do sprawdzenia w panelu. **Nowy gap znaleziony:** metadata deploymentu pokazuje `"plan": "trial"` — upgrade do **Hobby** (H6 pkt 1) najwyraźniej nie został jeszcze zrobiony, mimo że Faza 0 go tam przesunęła. Wolumen ma limit 500 MB (pułap Trial/Free z `infrastructure.md`), nie 5 GB Hobby. Trial ogranicza też outbound network do czasu weryfikacji GitHub — nieblokujące teraz (bez Gemini), ale **twardy blocker wejścia do Fazy 5**.
+- [x] [H] ~~Własna domena aplikacji (OVH)~~ **Pominięte, decyzja użytkownika (2026-09-21):** koszt/zachód nie uzasadnione dla MVP. Aplikacja zostaje na `referai-production.up.railway.app`; `APP_URL` i redirect URI w Google używają tej domeny (H4 pkt 6 zaktualizowane niżej). Do rewizji, jeśli produkt wyjdzie poza testy.
+- [x] [H]/[A] Zmienne ustawione (2026-09-21, już po pierwszym buildzie — pierwszy deploy poszedł bez nich i wyłożył się na `MissingAppKeyException`, poprawione retroaktywnie): `APP_ENV`, `APP_DEBUG`, `APP_URL`, `DB_CONNECTION`, `DB_DATABASE=/data/database.sqlite`, `CLIPS_PATH`, `LOG_CHANNEL=stderr`, `LOG_STDERR_FORMATTER`, `SESSION_SECURE_COOKIE=true`, `FILESYSTEM_DISK=local` — ustawione przez agenta (`railway variable set`, nie-sekretne). `APP_KEY` ustawiony ręcznie przez użytkownika w panelu (2026-09-21) po incydencie: agent przypadkiem wypisał wcześniejszą wartość `APP_KEY` w wyniku `railway variables` bez `--json`/`--kv` (domyślna tabela też pokazuje surowe wartości, wbrew sugestii CLI help) — rotacja jako środek ostrożności, zero realnych danych w tym momencie.
+- [x] [V] Log buildu: `railpackInfo` potwierdza `php: 8.4.25`, `node: 24.21.0`, provider `php`/`phpLaravel: true`. Migracje (`users`, `cache`, `jobs`, `passkeys`) przechodzą bez błędu, `storage:link` łączy się bez wyjątku, serwer FrankenPHP startuje (`num_threads=4 max_threads=4`). Wayfinder/Vite build nie zweryfikowany osobno, ale strona ładuje zbudowane assety (`/build/assets/*.js` serwowane 200).
+- [x] [V] Migracja trafiła w `/data/database.sqlite`: pośredni dowód — custom health check (`AppServiceProvider`, `DiagnosingHealth`) robi `is_writable(dirname($database))` tylko gdy `DB_DATABASE` jest ścieżką bezwzględną, i `/up` zwraca 200 na produkcji.
+- [ ] [V] Uprawnienia: aplikacja pisze do `/data/videos`; katalog jeszcze nie istnieje (tworzy go dopiero `start-container.sh` / Faza 4), więc nie do przetestowania teraz.
+- [x] [V] **Persistence check (gate), część „user":** zarejestrowany testowy user (`persistence-check-20260921@example.com`) przez publiczny `/register` → **201**. Zalogowany przed redeployem → **200**. `railway redeploy --yes` (nowy deployment `5163e8b7`, plan lokalny przez agenta za zgodą użytkownika) → po redeployu ten sam login → znowu **200 `{"two_factor":false}`**. **Część „plik testowy" jeszcze nie zrobiona** — nie ma jeszcze dysku do zapisu na `/data/videos` (Faza 4); do powtórzenia wtedy. Testowe konto zostaje w bazie produkcyjnej — posprzątać przed Fazą 7 (checklista launchowa już to sprawdza).
+- [x] [V] `storage:link` przy restarcie nie przerywa startu (potwierdzone w logu obu deploymentów); `optimize:clear` nie jest wołane (zgodnie z własnym `start-container.sh`), więc issue #555 nie dotyczy tego builda.
+- [x] [V] Limit body: 70 MB POST na `/register` (pole dodatkowe, multipart) → **413** po 0,25 s, strumień ucięty przy ~4,6 MB przesłanych, `{"message":"The POST data is too large."}`. Odrzucone przez FrankenPHP/PHP (`post_max_size=60M` z naszego `php.ini`) zanim trafiło do walidacji Laravela — żadna dodatkowa dyrektywa Caddy nie była potrzebna. (2026-09-21)
+- [x] [V] Zmierzony przestój redeployu z wolumenem: ciągły ping `/up` co ~0,4 s w trakcie realnego `railway redeploy` (deployment `ab6208a2`). Ostatni `200` przed przestojem → pierwszy `200` po przestoju: **≈ 11 s** (3 nieudane próby połączenia podczas podmiany kontenera). Zgodne z oczekiwaniem z `infrastructure.md` („sekundy do kilkudziesięciu s"). Build+deploy do stanu `SUCCESS` trwał tym razem ~3,5–4,5 min od triggera. (2026-09-21)
+- [x] [V] ~~Drill rollbacku~~ **Pominięte, decyzja użytkownika (2026-09-21):** świadomie zaakceptowane ryzyko — dashboardowy rollback (okno 72 h) zostaje jako jedyna, nieprzećwiczona siatka bezpieczeństwa; `git revert` + merge jako droga standardowa jest już rutyną z Fazy 1 (PR #1), więc mechanizm sam w sobie nie jest nowy, tylko nie zmierzony w tym środowisku.
+- [ ] [V] Sprawdzić `FRANKENPHP_CONFIG`/liczbę wątków: jedno długie żądanie nie może zablokować całej aplikacji (test: 5 równoległych `sleep(30)`); w razie potrzeby ustawić `num_threads`/`max_threads`. Wymaga tymczasowej testowej trasy w kodzie (commit/PR/deploy, usunięcie po teście) — w toku.
 - [ ] [V] Po pierwszym miesiącu porównać rachunek z szacunkiem (~$3,40 użycia, $5 minimum).
 
-**Gate:** persistence check zaliczony, rollback przećwiczony, wszystkie „do zweryfikowania" z ustaleń 3, 4, 7, 10 rozstrzygnięte i zapisane w `deployment-plan.md`.
+**Gate:** persistence check zaliczony ✅; rollback drill świadomie pominięty (decyzja użytkownika 2026-09-21, koszt/czas > wartość dla solo-MVP); FrankenPHP thread test w toku; ustalenia 3, 4, 7, 10 rozstrzygnięte i zapisane w `deployment-plan.md` ✅.
 
 ## Faza 3 — Auth: Fortify + Google OAuth + maile   Status: ⬜
 

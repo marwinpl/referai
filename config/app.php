@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Diagnostic Route Token
+    |--------------------------------------------------------------------------
+    |
+    | Temporary, opt-in gate for one-off production diagnostics (e.g. the
+    | Faza 2 FrankenPHP thread saturation check). Unset by default, which
+    | keeps the gated route 404ing. See routes/web.php.
+    |
+    */
+
+    'diag_token' => env('DIAG_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
