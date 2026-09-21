@@ -19,7 +19,7 @@ Decyzje użytkownika (2026-09-20):
 | # | Faza | Status | Gate wyjścia |
 |---|---|---|---|
 | 0 | Konta, decyzje, twarde bramki | ✅ | OAuth client (maile odpadły z MVP; Gemini płatny tier przeniesiony do wejścia w Fazę 5) |
-| 1 | Baseline repo, CI, konfiguracja deployu | 🟨 | CI zielone na PR, `railway.json` + `start-container.sh` w repo |
+| 1 | Baseline repo, CI, konfiguracja deployu | ✅ | CI zielone na PR (`marwinpl/referai#1`), `railway.json` + `start-container.sh` w repo |
 | 2 | Walking skeleton na Railway | ⬜ | Persistence check (user + plik przeżywają redeploy) |
 | 3 | Auth: Fortify + Google OAuth + maile | ⬜ | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
 | 4 | Klipy: prywatny storage + upload | ⬜ | Upload 50 MB z telefonu, cudzy klip = 404 |
@@ -148,7 +148,7 @@ Sprawdzone 2026-09-20 w dokumentacji i źródłach Railpack/Railway/Gemini.
 
 **Gate:** OAuth client istnieje. Ścieżka maili rozstrzygnięta: brak maili w MVP. Klucz Gemini na płatnym projekcie: gate wejścia do Fazy 5, nie Fazy 0.
 
-## Faza 1 — Baseline repo, CI, konfiguracja deployu   Status: 🟨 (2026-09-21; wszystkie pliki gotowe lokalnie, brakuje commit+push i potwierdzenia zielonego CI)
+## Faza 1 — Baseline repo, CI, konfiguracja deployu   Status: ✅ (2026-09-21; branch `faza-1-baseline-ci`, PR [marwinpl/referai#1](https://github.com/marwinpl/referai/pull/1), CI zielone na 3. przebiegu — dwa fixy po drodze, patrz niżej)
 
 - [x] [A] Sprawdzić `.gitignore` (`.env`, `vendor`, `node_modules`, `database/*.sqlite`, `public/build`) — zrobione 2026-09-21 przy okazji merge kitu; dodatkowo naprawiono, bo domyślny `.gitignore` kitu ignorował `CLAUDE.md`/`AGENTS.md`/`.claude` (ten projekt je trackuje).
 - [x] [A] Kit startowy: wygenerowany `laravel/react-starter-kit --react --phpunit` i scalony do repo (2026-09-21). Zachowano: `config/database.php` (WAL), `bootstrap/app.php` (`trustProxies`), `.npmrc`, `context/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `composer.json` (`php ^8.4`, custom `setup`/`dev`/`test` scripts). Dodano `laravel/socialite`, `laravel/fortify`, `inertiajs/inertia-laravel`, `laravel/wayfinder`, `laravel/chisel` (+ `laravel/passkeys` jako zależność Fortify), dev: `larastan/larastan`, `laravel/sail`. `composer test` (39/39) i `vendor/bin/pint --test` przechodzą. **Pozostało ręcznie:** posprzątać `Users/`, `private/`, `_probe_from_claude.txt` w roocie repo (artefakty sandboksa tej sesji — `rm -rf` było blokowane przez tryb uprawnień).
@@ -160,7 +160,13 @@ Sprawdzone 2026-09-20 w dokumentacji i źródłach Railpack/Railway/Gemini.
 - [x] [A] `.env.example` (2026-09-21): dodane `GOOGLE_CLIENT_ID/SECRET/REDIRECT_URI`, `GEMINI_API_KEY/MODEL/DAILY_CAP`, `CLIPS_PATH` (skomentowany, lokalny default z configu). Bez Resend (decyzja 2026-09-21: brak maili w MVP, `MAIL_MAILER=log`).
 - [x] [A] **Dodatkowo znalezione i naprawione (2026-09-21):** merge kitu przez `rsync` tylko dodaje/nadpisuje, nie usuwa — zostały trzy osierocone pliki starego gołego szkieletu: `vite.config.js` (wygrywał z `vite.config.ts` w kolejności rozwiązywania configu Vite, więc `npm run build` budował stary `resources/js/app.js` zamiast `resources/js/app.tsx` — manifest bez wpisu dla realnego entry pointu, 12 testów Inertii wywalało 500). Usunięte: `vite.config.js`, `resources/js/app.js`, `resources/views/welcome.blade.php` (nieużywany, trasa `/` renderuje Inertia page, nie blade view). Po naprawie: `npm run build` daje pełny manifest (dziesiątki chunków zamiast jednego pustego), `composer test` 40/40.
 
-**Gate:** `railway.json`, `start-container.sh`, `php.ini` w repo ✅; `composer test` lokalnie przechodzi ✅ (40/40); `vendor/bin/pint --test` ✅. **CI zielone na PR — jeszcze nie zweryfikowane, bo nic z tego nie jest jeszcze scommitowane/wypchnięte** (agent nie commituje/pushuje bez wyraźnej prośby). Do zrobienia: przejrzeć diff, zatwierdzić commit (branch, nie `main` bezpośrednio), push, sprawdzić pierwszy przebieg CI.
+**Gate:** `railway.json`, `start-container.sh`, `php.ini` w repo ✅; `composer test` lokalnie przechodzi ✅ (40/40); `vendor/bin/pint --test` ✅; **CI zielone na PR** ✅ ([run](https://github.com/marwinpl/referai/actions/runs/35632269961), 52 s).
+
+Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflows/ci.yml`:
+1. `gitleaks-action` na `pull_request` woła `GET /pulls/{n}/commits` — potrzebuje `permissions: pull-requests: read`, mieliśmy tylko `contents: read` → 403.
+2. `gitleaks-action` odpala `git log <base>^..<head>`; `actions/checkout` domyślnie robi płytki klon (`fetch-depth: 1`), więc `<base>^` nie istnieje → dodane `fetch-depth: 0`.
+
+**Do zrobienia (poza Fazą 1, nieblokujące):** merge PR do `main`; adnotacja CI ostrzega, że `actions/cache`, `actions/checkout`, `actions/setup-node` w przypiętych SHA celują jeszcze w Node 20 (na razie wymuszony Node 24 przez runner, nie błąd) — `dependabot.yml` z kitu powinien to sam podbić.
 
 ## Faza 2 — Walking skeleton na Railway   Status: ⬜
 
