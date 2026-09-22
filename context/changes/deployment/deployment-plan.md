@@ -3,7 +3,9 @@
 Źródło prawdy: `context/foundation/infrastructure.md` (Railway, SQLite na woluminie `/data`), `prd-v2.md` (FR-001..008, NFR <30 s, klip prywatny), `tech-stack.md`.
 **Krok 0 po zatwierdzeniu (wykonanie):** zapisać ten plan jako `context/changes/deployment/deployment-plan.md` (ścieżka wskazana przez użytkownika; w plan mode mogę pisać tylko do pliku planu, więc kopia powstaje zaraz po zatwierdzeniu). Ta kopia jest trackerem i audit trailem: odhaczaj `[ ]` i aktualizuj statusy tam. CLAUDE.md wspomina starszą ścieżkę `context/deployment/deploy-plan.md`, zaktualizuję to odniesienie (Faza 7).
 
-Legenda: ⬜ todo · 🟨 w toku · ✅ zrobione · ⛔ zablokowane. `[H]` = tylko człowiek (konto, sekret, panel, rzeczy nieodwracalne). `[A]` = agent może wykonać. `[V]` = weryfikacja/test.
+Legenda: ⬜ todo · 🟨 w toku · ✅ zrobione · ⛔ zablokowane · 🚫 poza zakresem tej lekcji. `[H]` = tylko człowiek (konto, sekret, panel, rzeczy nieodwracalne). `[A]` = agent może wykonać. `[V]` = weryfikacja/test.
+
+**Granica zakresu (decyzja 2026-09-21):** ten plan powstał w ramach lekcji o infrastrukturze i deployu (10xDevs, Moduł 1, Lekcja 5) — zakres to *wybór platformy i wdrożenie szkieletu aplikacji*, nie budowa produktu. Fazy 0–2 (konta, CI, walking skeleton na Railway) mieszczą się w tym zakresie i są zamknięte. Faza 3 (Google OAuth) już wyszła poza ten zakres — jest zmergowana i wdrożona, zostaje jak jest, ale nie jest kontynuowana w ramach tej lekcji. **Fazy 4 i 5 (upload klipów, pipeline Gemini) to budowa produktu i świadomie zostają poza zakresem tej lekcji** — do podjęcia osobno, np. przez `/10x-implement`. Faza 6 i 7 zostały przycięte do części czysto infrastrukturalnej (patrz niżej) — reszta (backupy na planie, którego nie kupujemy; testy wymagające funkcji produktu) odpada lub czeka na dalszy rozwój.
 
 ## Context
 
@@ -22,11 +24,11 @@ Decyzje użytkownika (2026-09-20):
 | 0 | Konta, decyzje, twarde bramki | ✅ | OAuth client (maile odpadły z MVP; Gemini płatny tier przeniesiony do wejścia w Fazę 5) |
 | 1 | Baseline repo, CI, konfiguracja deployu | ✅ | CI zielone na PR (`marwinpl/referai#1`), `railway.json` + `start-container.sh` w repo |
 | 2 | Walking skeleton na Railway | ✅ | Persistence check (user + plik przeżywają redeploy) |
-| 3 | Auth: Fortify + Google OAuth + maile | 🟨 | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana |
-| 4 | Klipy: prywatny storage + upload | ⬜ | Upload 50 MB z telefonu, cudzy klip = 404 |
-| 5 | Gemini: pipeline werdyktu (job + polling) | ⬜ | **Wejście: H3 zrobione (płatny tier) ORAZ Railway na planie Hobby** (decyzja 2026-09-21 niżej). Wyjście: p95 < 30 s na zestawie ewaluacyjnym, reaper działa |
-| 6 | Operacje: backupy, alerty, koszty, runbook | ⬜ | Drill: restore + rollback udokumentowane |
-| 7 | Gotowość do startu | ⬜ | Checklista launchowa 100% |
+| 3 | Auth: Fortify + Google OAuth + maile | 🟨 | Logowanie obiema drogami działa na produkcji, aplikacja OAuth opublikowana. **Poza zakresem lekcji** (feature produktu) — zmergowane i wdrożone, zostaje jak jest, nie kontynuujemy tu. |
+| 4 | Klipy: prywatny storage + upload | 🚫 | **Poza zakresem lekcji** (feature produktu) — nierozpoczęte, zostaje nierozpoczęte. Do podjęcia osobno. |
+| 5 | Gemini: pipeline werdyktu (job + polling) | 🚫 | **Poza zakresem lekcji** (feature produktu) — nierozpoczęte, zostaje nierozpoczęte. Do podjęcia osobno. |
+| 6 | Operacje: backupy, alerty, koszty, runbook | ✅ (przycięta) | Backupy Railway i własne snapshoty **odrzucone** (plan Pro / za duży narzut na hobby-skalę) — brak backupu to świadomie zaakceptowane ryzyko, patrz `runbook.md`. Zrobione: korelacja logów (`request_id`), runbook, granica dostępu agenta. |
+| 7 | Gotowość do startu | ✅ (przycięta) | Zrobione: higiena bezpieczeństwa produkcji, korekty `infrastructure.md`/`CLAUDE.md`. **Poza zakresem:** pełny test E2E i macierz przypadków skrajnych — wymagają funkcji z Faz 3–5. |
 
 Kolejność ma znaczenie: skeleton (2) przed featurami, bo pre-mortem z infrastructure.md mówi, że najgorsza awaria to utrata danych/klipów przy pierwszym deployu.
 
@@ -208,7 +210,9 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 
 **Ryzyka:** niezgodność `redirect_uri` (schemat http za proxy — `trustProxies` już jest; zmiana domeny wymaga aktualizacji w Google) — nieaktualne teraz, bo domena Railway zostaje na stałe (Faza 2); przejęcie konta przez rejestrację cudzego e-maila — zaadresowane wyżej (invalidate + kill sessions on link).
 
-## Faza 4 — Klipy: prywatny storage i upload   Status: ⬜
+## Faza 4 — Klipy: prywatny storage i upload   Status: 🚫 poza zakresem lekcji (2026-09-21)
+
+**Nierozpoczęte, świadomie.** To feature produktu (storage, walidacja uploadu, model domenowy `matches`/`analyses`), nie infrastruktura — poza zakresem lekcji o deployu. Checklista niżej zostaje jako gotowy backlog dla kogoś, kto podejmie budowę tej funkcji.
 
 - [ ] [A] Dysk `clips` w `config/filesystems.php`: driver `local`, root `env('CLIPS_PATH', storage_path('app/clips'))`, **bez** `serve` i bez linku publicznego.
 - [ ] [A] Modele/migracje: `matches` (foldery, FK `nullOnDelete` ⇒ FR-008), `analyses` (status, ścieżka, sha256, rozmiar, mime, model, prompt_version, latency_ms, tokens, error_code, started_at, finished_at). Reversible `down()` (ryzyko złej migracji).
@@ -223,7 +227,9 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 
 **Gate:** klip przeżywa redeploy, cudzy dostęp niemożliwy, iOS odtwarza.
 
-## Faza 5 — Gemini: pipeline werdyktu   Status: ⬜
+## Faza 5 — Gemini: pipeline werdyktu   Status: 🚫 poza zakresem lekcji (2026-09-21)
+
+**Nierozpoczęte, świadomie.** Rdzeń produktu (wywołanie Gemini, maszyna stanów, koszty), nie infrastruktura. Zależy od Fazy 4. Checklista niżej zostaje jako backlog. Uwaga: gate wejścia zakładał upgrade do Hobby — skoro ta faza nie startuje, workspace zostaje na Trial (patrz `infrastructure.md`, skorygowane 2026-09-21).
 
 - [ ] [A] `GeminiClient` na `Http` facade (REST, bez pakietu, łatwe `Http::fake`): `Http::timeout(45)->retry(...)` tylko dla 429/5xx, max 2 próby, backoff do ~10 s. Klucz `GEMINI_API_KEY`, model `GEMINI_MODEL` (env).
 - [ ] [A] Dwie ścieżki wejścia: **inline base64 dla ≤20 MB**, **Files API powyżej** (wznawialny upload ze strumienia z dysku, polling `files.get` do `ACTIVE` co 1 s z limitem ~20 s, **usunięcie pliku w `finally`**; 48 h retencji to tylko siatka bezpieczeństwa).
@@ -243,27 +249,27 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 
 **Gate:** p95 < 30 s na zestawie ewaluacyjnym (lub udokumentowana decyzja: tańszy/szybszy model, niższa rozdzielczość, krótszy `end_offset`), reaper przetestowany.
 
-## Faza 6 — Operacje: backupy, alerty, koszty, runbook   Status: ⬜
+## Faza 6 — Operacje: backupy, alerty, koszty, runbook   Status: ✅ przycięta do zakresu lekcji (2026-09-21)
 
-- [ ] [H] Railway → Backups: włączyć **daily + weekly** (potwierdzić dostępność na Hobby). Ręczny backup przed każdą ryzykowną migracją (limit 50% wolumenu).
-- [ ] [A] `php artisan app:db-snapshot`: `VACUUM INTO /data/backups/db-<ts>.sqlite` (spójna kopia w locie, bez zależności od binarki `sqlite3`), retencja 7 sztuk, uruchamiana **przed każdą migracją** (start script) i raz dziennie w schedulerze. **Uwaga:** leży na tym samym woluminie ⇒ chroni przed złą migracją i uszkodzeniem pliku, nie przed utratą woluminu (świadomie zaakceptowane).
-- [ ] [A] Rotacja logów nie dotyczy (stderr JSON). Dodać `request_id`/`analysis_id` do kontekstu logów, żeby `railway logs` dało się filtrować.
-- [ ] [H] Monitor uptime (UptimeRobot/BetterStack, darmowy) na `/up`; pamiętać o krótkim przestoju przy każdym redeployu (nie alarmować przed 2 min).
-- [ ] [A] Opcjonalnie: Sentry (free) dla wyjątków. Dodać tylko jeśli logi okażą się niewystarczające (unikać kolejnej zależności w MVP).
-- [ ] [A] Runbook `context/changes/deployment/runbook.md`: deploy, rollback (`git revert`), restore snapshotu, restore z backupu Railway (nowy wolumen, poprzedni zostaje odmontowany), rotacja sekretów, „aplikacja w crash-loopie po migracji", „dysk pełny", „Gemini 429/403".
-- [ ] [A] Granica dostępu agenta wg CLAUDE.md: agent może `railway up`/`redeploy`/`logs`; **człowiek** robi rotację sekretów, usuwanie serwisu/wolumenu, dashboardowy rollback. Jeśli potrzebny token CI: tylko `RAILWAY_TOKEN` (project token, jedno środowisko), w GitHub Secrets.
-- [ ] [V] **Drill restore:** przywrócić snapshot na kopii (lokalnie), sprawdzić integralność (`PRAGMA integrity_check`); raz przećwiczyć restore z backupu Railway na środowisku testowym, jeśli koszt na to pozwala.
-- [ ] [A] Prywatność/zgodność (PRD open question + EOG; strony `/privacy` i `/terms` powstają już w Fazie 3, tu finalizacja treści): informacja przy uploadzie „klip zostanie przesłany do Google Gemini API do analizy", regulamin (prawa do klipów), akcja „usuń moje dane" (konto + pliki + rekordy).
+- [x] ~~[H] Railway → Backups: włączyć daily + weekly~~ **Odrzucone (2026-09-21):** backupy Railway wymagają planu **Pro**, którego nie kupujemy dla hobby-projektu. Brak backupu = świadomie zaakceptowane ryzyko, opisane w `runbook.md`.
+- [x] ~~[A] `php artisan app:db-snapshot`~~ **Odrzucone (2026-09-21):** własny mechanizm snapshotów uznany za zbyt duży narzut utrzymaniowy jak na skalę tego projektu.
+- [x] [A] **Korelacja logów:** middleware `AddRequestIdToLogs` (`Log::shareContext(['request_id' => ...])`, reużywa `X-Railway-Request-Id` gdy obecny, inaczej generuje UUID; dodaje nagłówek `X-Request-Id` do odpowiedzi) — `railway logs` da się teraz filtrować per-request. Bez `analysis_id` (Faza 4/5 nie istnieją). Testy: `tests/Feature/RequestIdLoggingTest.php`.
+- [x] ~~[H] Monitor uptime~~ **Odrzucone (2026-09-21):** niepotrzebny na tym etapie.
+- [x] ~~[A] Opcjonalnie: Sentry~~ **Odrzucone** — bez logów-jako-problemu nie ma powodu dodawać zależności.
+- [x] [A] **Runbook** `context/changes/deployment/runbook.md`: deploy, rollback (`git revert` + dashboardowy jako awaryjny), rotacja sekretu, crash-loop po migracji, dysk pełny, granica dostępu agent/człowiek, jawny opis braku backupów jako zaakceptowanego ryzyka. Bez sekcji restore (nie ma z czego restorować) i bez „Gemini 429/403" (Faza 5 nie istnieje).
+- [x] [A] **Granica dostępu agenta** — opisana w runbooku (sekcja „Granica dostępu: agent vs. człowiek"), zgodna z `CLAUDE.md`: agent = `railway logs`/`redeploy`/`variables --set` dla zmiennych niesekretnych; człowiek = rotacja sekretów, usuwanie serwisu/wolumenu, zmiana planu, dashboardowy rollback.
+- [ ] ~~[V] Drill restore~~ **Odrzucone (2026-09-21):** bezprzedmiotowe bez backupów/snapshotów do przywracania.
+- [ ] ~~[A] Prywatność/zgodność: informacja przy uploadzie, „usuń moje dane"~~ **Poza zakresem lekcji** — wymaga funkcji uploadu (Faza 4), której nie budujemy tu.
 
-**Gate:** runbook napisany, snapshot działa, restore przećwiczony, alerty ustawione.
+**Gate (skorygowany):** runbook napisany ✅, korelacja logów działa ✅, granica dostępu opisana ✅. Backupy/snapshoty/restore/monitor świadomie poza zakresem.
 
-## Faza 7 — Gotowość do startu   Status: ⬜
+## Faza 7 — Gotowość do startu   Status: ✅ przycięta do zakresu lekcji (2026-09-21)
 
-- [ ] [V] Cała macierz przypadków skrajnych poniżej: kolumna „Test" wypełniona i zielona.
-- [ ] [V] Test end-to-end na produkcji z prawdziwego telefonu: rejestracja → upload klipu do folderu → werdykt → historia → usunięcie folderu (klipy zostają) → wylogowanie.
-- [ ] [V] Sprawdzić przed startem: brak `Test User` z `DatabaseSeeder` w produkcyjnej bazie; `APP_DEBUG=false`; `SESSION_SECURE_COOKIE=true`; brak sekretów w repo (`git log -p | grep`); skan sekretów włączony.
-- [ ] [V] Aktualizacja dokumentów: poprawki z sekcji „Korekty" poniżej; `context/changes/deployment/deployment-plan.md` odzwierciedla stan faktyczny; w `CLAUDE.md` zamienić odniesienia do `context/deployment/deploy-plan.md` na nową ścieżkę.
-- [ ] [H] Anulowanie/monitorowanie planu Hobby względem drugiego cyklu rozliczeniowego (decyzja po 2026-11-04).
+- [ ] ~~[V] Cała macierz przypadków skrajnych: kolumna „Test" wypełniona~~ **Poza zakresem** — większość wierszy dotyczy funkcji z Faz 4–5, których nie budujemy tu.
+- [ ] ~~[V] Test end-to-end z telefonu: rejestracja → upload → werdykt → historia → usunięcie folderu~~ **Poza zakresem** — wymaga funkcji z Faz 4–5.
+- [x] [V] **Sprawdzone (2026-09-21):** `APP_DEBUG=false` i `SESSION_SECURE_COOKIE=true` potwierdzone w zmiennych Railway; `gitleaks` aktywny w CI na każdym PR (Faza 1); ręczny skan historii repo pod kątem znanych wzorców sekretów (klucze Google, klucze prywatne, wartości `base64:` przypominające `APP_KEY`) — brak trafień. Brak `Test User`/seedera w produkcji — `DatabaseSeeder` nigdy nie jest uruchamiany (`start-container.sh` nie ma `--seed`, zweryfikowane w Fazie 1).
+- [x] [A] **Korekty dokumentów wykonane:** `infrastructure.md` (sprzeczność „bucket" vs. wolumen, cap uploadu 90→50 MB, `max_input_time=60`, root-owned wolumen, issues #555/#719, limity backupów Railway, `up --ci` kończy się po buildzie, status planu Trial vs Hobby, stara wzmianka o `deployment_target: render`); `CLAUDE.md` — ścieżka `context/deployment/deploy-plan.md` zamieniona na `context/changes/deployment/deployment-plan.md` we wszystkich wystąpieniach.
+- [ ] ~~[H] Anulowanie/monitorowanie planu Hobby przed drugim cyklem~~ **Bezprzedmiotowe:** projekt zostaje na Trial (Faza 5 nie startuje, więc nie ma presji na upgrade — patrz `infrastructure.md`).
 
 ---
 
@@ -306,13 +312,15 @@ Dwa fixy CI po drodze (pierwsze dwa przebiegi czerwone), oba w `.github/workflow
 - Wersjonowany prompt + zapisany `prompt_version` przy każdym werdykcie, żeby zmiana promptu nie unieważniała historii.
 - `/10x-lesson` dla klas błędów z tej sesji (np. „nigdy nie montować wolumenu nad katalogiem aplikacji", „`up --ci` ≠ zdrowy deploy").
 
-## Korekty do dokumentów (Faza 7)
+## Korekty do dokumentów (Faza 7) — ✅ wykonane 2026-09-21
 
-- `infrastructure.md`, wiersz ryzyka „Usage-based billing": „Keep clips in the bucket" jest sprzeczne z decyzją o wolumenie — poprawić na wolumen.
-- `infrastructure.md`: dopisać wymóg płatnego tieru Gemini (prywatność + EOG), issue #555, root-owned wolumen, `max_input_time=60`, backupy Railway (50%, brak CLI, spójność SQLite nieopisana), `up --ci` kończy się po buildzie.
-- `infrastructure.md`: cap uploadu ~90 MB → ~50 MB; sekcja o tokenie CI („not verified") → zweryfikowane: `RAILWAY_TOKEN` (project token) albo „Wait for CI" bez tokena.
-- `infrastructure.md` linia 21 twierdzi, że `tech-stack.md` ma `deployment_target: render` — `tech-stack.md` już mówi Railway; nieaktualna pozostałość jest tylko w `context/changes/bootstrap-verification/verification.md`.
-- `tech-stack.md`: założona Inertia, której w repo jeszcze nie ma — Faza 1 to naprawia.
+- [x] `infrastructure.md`, wiersz ryzyka „Usage-based billing": „Keep clips in the bucket" było sprzeczne z decyzją o wolumenie — poprawione na wolumen.
+- [x] `infrastructure.md`: dopisano root-owned wolumen, `max_input_time=60`, issues #555/#719, limity backupów Railway (Pro-only, ~50%, brak CLI, spójność SQLite nieopisana), `up --ci` kończy się po buildzie, status planu Trial vs Hobby po decyzji o pominięciu Fazy 5.
+- [x] `infrastructure.md`: cap uploadu ~90 MB → ~50 MB; sekcja o tokenie CI zweryfikowana — nie jest w ogóle potrzebny (GitHub-native auto-deploy + „Wait for CI"), a jeśli kiedyś będzie, to `RAILWAY_TOKEN` (project token).
+- [x] `infrastructure.md` linia 21: nieaktualna wzmianka o `deployment_target: render` poprawiona — `tech-stack.md` ma `railway`, stara wartość żyje tylko w `context/changes/bootstrap-verification/verification.md` (archiwalny snapshot, nie dotykamy).
+- [x] `tech-stack.md`: założona Inertia, której w repo jeszcze nie ma — Faza 1 to naprawiła (nie wymagało dodatkowej zmiany tutaj).
+- [x] `CLAUDE.md`: wszystkie odniesienia do `context/deployment/deploy-plan.md` zamienione na faktyczną ścieżkę `context/changes/deployment/deployment-plan.md`.
+- [x] Wymóg płatnego tieru Gemini (prywatność + EOG) — **nie dopisany do `infrastructure.md`**, bo dotyczy Fazy 5, która zostaje poza zakresem lekcji; decyzja i uzasadnienie zostają w tym pliku (Faza 0, H3) jako gate wejścia w Fazę 5, gdyby ktoś ją kiedyś podjął.
 
 ## Pliki do utworzenia/zmiany (wzorce, nie pełna lista)
 
