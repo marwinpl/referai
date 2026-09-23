@@ -462,7 +462,7 @@ Migracja `create_analyses_table` jest addytywna (nowa tabela, brak zmian w istni
 
 #### Automated
 
-- [x] 5.1 `composer test` zielony (test komendy eval na manifeście)
+- [x] 5.1 `composer test` zielony (test komendy eval na manifeście) — d4937ca
 
 #### Manual
 
