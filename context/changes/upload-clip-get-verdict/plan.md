@@ -448,21 +448,21 @@ Migracja `create_analyses_table` jest addytywna (nowa tabela, brak zmian w istni
 
 #### Automated
 
-- [x] 4.1 `composer test` zielony
-- [x] 4.2 `npm run build` i `tsc --noEmit` przechodzą
-- [x] 4.3 `vendor/bin/pint --test` czysty
+- [x] 4.1 `composer test` zielony — 8ba3bdf
+- [x] 4.2 `npm run build` i `tsc --noEmit` przechodzą — 8ba3bdf
+- [x] 4.3 `vendor/bin/pint --test` czysty — 8ba3bdf
 
 #### Manual
 
-- [x] 4.4 Pełny przepływ w przeglądarce z werdyktem i wideo
-- [x] 4.5 `cannot_assess`/`failed` renderują się czytelnie
-- [x] 4.6 Responsywność na telefonie
+- [x] 4.4 Pełny przepływ w przeglądarce z werdyktem i wideo — 8ba3bdf
+- [x] 4.5 `cannot_assess`/`failed` renderują się czytelnie — 8ba3bdf
+- [x] 4.6 Responsywność na telefonie — 8ba3bdf
 
 ### Phase 5: Ewaluacja kosztowa + weryfikacja produkcyjna
 
 #### Automated
 
-- [ ] 5.1 `composer test` zielony (test komendy eval na manifeście)
+- [x] 5.1 `composer test` zielony (test komendy eval na manifeście)
 
 #### Manual
 
