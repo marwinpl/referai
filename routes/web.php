@@ -16,6 +16,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('analyses/{analysis}', [AnalysisController::class, 'show'])->name('analyses.show');
     Route::get('analyses/{analysis}/status', [AnalysisController::class, 'status'])->name('analyses.status');
     Route::get('analyses/{analysis}/clip', [AnalysisController::class, 'clip'])->name('analyses.clip');
+    Route::post('analyses/{analysis}/retry', [AnalysisController::class, 'retry'])->name('analyses.retry');
 });
 
 Route::middleware('guest')->group(function () {

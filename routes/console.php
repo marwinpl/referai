@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('clips:monitor-disk')->hourly();
 Schedule::command('clips:sweep-orphans')->weekly();
+Schedule::command('analyses:reap-stale')->everyMinute();

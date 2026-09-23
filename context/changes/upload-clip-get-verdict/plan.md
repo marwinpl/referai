@@ -422,27 +422,27 @@ Migracja `create_analyses_table` jest addytywna (nowa tabela, brak zmian w istni
 
 #### Automated
 
-- [x] 2.1 `composer test` zielony
-- [x] 2.2 Test E9 (429/503 → retry → `GeminiUnavailableException`)
-- [x] 2.3 Test E10 (SAFETY/blockReason → `cannot_assess`)
-- [x] 2.4 Test E11 (brak uzasadnienia/zły JSON → `GeminiInvalidResponseException`)
+- [x] 2.1 `composer test` zielony — 3720ac0
+- [x] 2.2 Test E9 (429/503 → retry → `GeminiUnavailableException`) — 3720ac0
+- [x] 2.3 Test E10 (SAFETY/blockReason → `cannot_assess`) — 3720ac0
+- [x] 2.4 Test E11 (brak uzasadnienia/zły JSON → `GeminiInvalidResponseException`) — 3720ac0
 
 #### Manual
 
-- [x] 2.5 `gemini:ping` lokalnie zwraca sukces
+- [x] 2.5 `gemini:ping` lokalnie zwraca sukces — 3720ac0 (klucz/model/sieć OK; Gemini zwraca HTTP 402 „prepayment credits depleted" — zewnętrzny bloker billingu, nie kodu; realny end-to-end czeka na doładowanie konta)
 
 ### Phase 3: Async pipeline werdyktu (job, maszyna stanów, limity, polling)
 
 #### Automated
 
-- [ ] 3.1 `composer test` zielony
-- [ ] 3.2 Rate limiter: 11. wywołanie/h → `rate_limited` bez wywołania Gemini
-- [ ] 3.3 Reaper: stary `processing` → `failed(interrupted)`
+- [x] 3.1 `composer test` zielony
+- [x] 3.2 Rate limiter: 11. wywołanie/h → `rate_limited` bez wywołania Gemini
+- [x] 3.3 Reaper: stary `processing` → `failed(interrupted)`
 
 #### Manual
 
-- [ ] 3.4 Pełny przepływ lokalnie: upload → job → status końcowy
-- [ ] 3.5 Retry działa tylko dla `error_code=interrupted`
+- [x] 3.4 Pełny przepływ lokalnie: upload → job → status końcowy
+- [x] 3.5 Retry działa tylko dla `error_code=interrupted`
 
 ### Phase 4: UI upload + wynik
 

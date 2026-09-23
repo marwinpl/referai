@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAnalysisRequest;
+use App\Jobs\AnalyzeClip;
 use App\Models\Analysis;
 use App\Support\ClipDiskUsage;
 use Illuminate\Http\JsonResponse;
@@ -18,9 +19,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class AnalysisController extends Controller
 {
     /**
-     * Validate and store an uploaded clip, then hand off to the (Phase 3)
-     * analysis pipeline. Phase 1 only creates the pending row — no job is
-     * dispatched yet.
+     * Validate and store an uploaded clip, then dispatch the analysis
+     * pipeline (Phase 3) on the created row.
      */
     public function store(StoreAnalysisRequest $request, ClipDiskUsage $diskUsage): RedirectResponse
     {
@@ -62,6 +62,8 @@ class AnalysisController extends Controller
             'sha256' => $sha256,
         ]);
 
+        AnalyzeClip::dispatch($analysis->id);
+
         return to_route('analyses.show', $analysis);
     }
 
@@ -100,6 +102,34 @@ class AnalysisController extends Controller
         abort_unless($analysis->user_id === $request->user()->id, 404);
 
         return response()->file(Storage::disk('clips')->path($analysis->path));
+    }
+
+    /**
+     * Re-run the analysis pipeline on the already-uploaded clip — no
+     * re-upload. Only allowed for the outcomes Analysis::isRetryable()
+     * considers transient (interrupted / rate_limited / daily_cap_exceeded);
+     * a retry started the same day a daily cap was hit will legitimately
+     * hit that same cap again — expected, not a bug.
+     */
+    public function retry(Request $request, Analysis $analysis): RedirectResponse
+    {
+        abort_unless($analysis->user_id === $request->user()->id, 404);
+        abort_unless($analysis->isRetryable(), 403, 'Ta analiza nie może zostać ponowiona.');
+
+        $analysis->status = Analysis::STATUS_PENDING;
+        $analysis->verdict = null;
+        $analysis->reasoning = null;
+        $analysis->law_reference = null;
+        $analysis->confidence = null;
+        $analysis->cannot_assess_reason = null;
+        $analysis->error_code = null;
+        $analysis->started_at = null;
+        $analysis->finished_at = null;
+        $analysis->save();
+
+        AnalyzeClip::dispatch($analysis->id);
+
+        return to_route('analyses.show', $analysis);
     }
 
     /**
