@@ -406,30 +406,30 @@ Migracja `create_analyses_table` jest addytywna (nowa tabela, brak zmian w istni
 
 #### Automated
 
-- [x] 1.1 `composer test` zielony
-- [x] 1.2 Migracja aplikuje się i cofa czysto
-- [x] 1.3 `vendor/bin/pint --test` czysty
-- [x] 1.4 Feature test E4 (dysk pełny → upload odrzucony)
-- [x] 1.5 Feature test E15 (cudzy klip → 404)
+- [x] 1.1 `composer test` zielony — 9ba2238
+- [x] 1.2 Migracja aplikuje się i cofa czysto — 9ba2238
+- [x] 1.3 `vendor/bin/pint --test` czysty — 9ba2238
+- [x] 1.4 Feature test E4 (dysk pełny → upload odrzucony) — 9ba2238
+- [x] 1.5 Feature test E15 (cudzy klip → 404) — 9ba2238
 
 #### Manual
 
-- [x] 1.6 Upload 50MB lokalnie zapisuje plik + wiersz
-- [x] 1.7 Plik spoza allowlisty MIME odrzucony (E7)
-- [x] 1.8 Dedup: drugi upload w 10 min przekierowuje do istniejącej analizy (E6)
+- [x] 1.6 Upload 50MB lokalnie zapisuje plik + wiersz — 9ba2238
+- [x] 1.7 Plik spoza allowlisty MIME odrzucony (E7) — 9ba2238
+- [x] 1.8 Dedup: drugi upload w 10 min przekierowuje do istniejącej analizy (E6) — 9ba2238
 
 ### Phase 2: Klient Gemini + weryfikacja billingu
 
 #### Automated
 
-- [ ] 2.1 `composer test` zielony
-- [ ] 2.2 Test E9 (429/503 → retry → `GeminiUnavailableException`)
-- [ ] 2.3 Test E10 (SAFETY/blockReason → `cannot_assess`)
-- [ ] 2.4 Test E11 (brak uzasadnienia/zły JSON → `GeminiInvalidResponseException`)
+- [x] 2.1 `composer test` zielony
+- [x] 2.2 Test E9 (429/503 → retry → `GeminiUnavailableException`)
+- [x] 2.3 Test E10 (SAFETY/blockReason → `cannot_assess`)
+- [x] 2.4 Test E11 (brak uzasadnienia/zły JSON → `GeminiInvalidResponseException`)
 
 #### Manual
 
-- [ ] 2.5 `gemini:ping` lokalnie zwraca sukces
+- [x] 2.5 `gemini:ping` lokalnie zwraca sukces
 
 ### Phase 3: Async pipeline werdyktu (job, maszyna stanów, limity, polling)
 
