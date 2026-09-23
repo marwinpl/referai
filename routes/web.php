@@ -12,6 +12,7 @@ Route::inertia('/terms', 'legal/terms')->name('terms');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
+    Route::get('analyses/create', [AnalysisController::class, 'create'])->name('analyses.create');
     Route::post('analyses', [AnalysisController::class, 'store'])->name('analyses.store');
     Route::get('analyses/{analysis}', [AnalysisController::class, 'show'])->name('analyses.show');
     Route::get('analyses/{analysis}/status', [AnalysisController::class, 'status'])->name('analyses.status');

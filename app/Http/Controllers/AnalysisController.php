@@ -19,6 +19,15 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class AnalysisController extends Controller
 {
     /**
+     * Render the upload form. No props needed — the form doesn't need
+     * server data.
+     */
+    public function create(): Response
+    {
+        return Inertia::render('analyses/create');
+    }
+
+    /**
      * Validate and store an uploaded clip, then dispatch the analysis
      * pipeline (Phase 3) on the created row.
      */
@@ -68,9 +77,7 @@ class AnalysisController extends Controller
     }
 
     /**
-     * Render the analysis result page. resources/js/pages/analyses/show.tsx
-     * is Phase 4 scope and doesn't exist yet — this render call is expected
-     * to point at a page the frontend hasn't built.
+     * Render the analysis result page.
      */
     public function show(Request $request, Analysis $analysis): Response
     {

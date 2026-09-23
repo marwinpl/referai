@@ -435,28 +435,28 @@ Migracja `create_analyses_table` jest addytywna (nowa tabela, brak zmian w istni
 
 #### Automated
 
-- [x] 3.1 `composer test` zielony
-- [x] 3.2 Rate limiter: 11. wywołanie/h → `rate_limited` bez wywołania Gemini
-- [x] 3.3 Reaper: stary `processing` → `failed(interrupted)`
+- [x] 3.1 `composer test` zielony — 0713655
+- [x] 3.2 Rate limiter: 11. wywołanie/h → `rate_limited` bez wywołania Gemini — 0713655
+- [x] 3.3 Reaper: stary `processing` → `failed(interrupted)` — 0713655
 
 #### Manual
 
-- [x] 3.4 Pełny przepływ lokalnie: upload → job → status końcowy
-- [x] 3.5 Retry działa tylko dla `error_code=interrupted`
+- [x] 3.4 Pełny przepływ lokalnie: upload → job → status końcowy — 0713655 (zweryfikowane na żywym Gemini API — HTTP 402 billing, poprawnie obsłużone jako failed/gemini_unavailable)
+- [x] 3.5 Retry działa tylko dla `error_code=interrupted` — 0713655 (rozszerzone o rate_limited/daily_cap_exceeded per plan review F2; zweryfikowane na żywo — retry na gemini_unavailable poprawnie zwraca 403)
 
 ### Phase 4: UI upload + wynik
 
 #### Automated
 
-- [ ] 4.1 `composer test` zielony
-- [ ] 4.2 `npm run build` i `tsc --noEmit` przechodzą
-- [ ] 4.3 `vendor/bin/pint --test` czysty
+- [x] 4.1 `composer test` zielony
+- [x] 4.2 `npm run build` i `tsc --noEmit` przechodzą
+- [x] 4.3 `vendor/bin/pint --test` czysty
 
 #### Manual
 
-- [ ] 4.4 Pełny przepływ w przeglądarce z werdyktem i wideo
-- [ ] 4.5 `cannot_assess`/`failed` renderują się czytelnie
-- [ ] 4.6 Responsywność na telefonie
+- [x] 4.4 Pełny przepływ w przeglądarce z werdyktem i wideo
+- [x] 4.5 `cannot_assess`/`failed` renderują się czytelnie
+- [x] 4.6 Responsywność na telefonie
 
 ### Phase 5: Ewaluacja kosztowa + weryfikacja produkcyjna
 
