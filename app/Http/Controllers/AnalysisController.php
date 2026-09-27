@@ -54,13 +54,13 @@ class AnalysisController extends Controller
             ]);
         }
 
+        // Row created BEFORE the file is written (not after) so
+        // clips:sweep-orphans — which deletes any file on the `clips` disk
+        // with no matching Analysis.path — can never observe this file
+        // mid-upload and delete it out from under a request that's about to
+        // reference it (plan review F4).
         $filename = Str::ulid().'.'.$file->getClientOriginalExtension();
-
-        $path = Storage::disk('clips')->putFileAs(
-            (string) $request->user()->id,
-            $file,
-            $filename,
-        );
+        $path = $request->user()->id.'/'.$filename;
 
         $analysis = Analysis::create([
             'user_id' => $request->user()->id,
@@ -70,6 +70,12 @@ class AnalysisController extends Controller
             'size' => $file->getSize(),
             'sha256' => $sha256,
         ]);
+
+        Storage::disk('clips')->putFileAs(
+            (string) $request->user()->id,
+            $file,
+            $filename,
+        );
 
         AnalyzeClip::dispatch($analysis->id);
 

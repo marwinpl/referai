@@ -13,11 +13,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
     Route::get('analyses/create', [AnalysisController::class, 'create'])->name('analyses.create');
-    Route::post('analyses', [AnalysisController::class, 'store'])->name('analyses.store');
+    Route::post('analyses', [AnalysisController::class, 'store'])->middleware('throttle:analyses-upload')->name('analyses.store');
     Route::get('analyses/{analysis}', [AnalysisController::class, 'show'])->name('analyses.show');
     Route::get('analyses/{analysis}/status', [AnalysisController::class, 'status'])->name('analyses.status');
     Route::get('analyses/{analysis}/clip', [AnalysisController::class, 'clip'])->name('analyses.clip');
-    Route::post('analyses/{analysis}/retry', [AnalysisController::class, 'retry'])->name('analyses.retry');
+    Route::post('analyses/{analysis}/retry', [AnalysisController::class, 'retry'])->middleware('throttle:analyses-upload')->name('analyses.retry');
 });
 
 Route::middleware('guest')->group(function () {
