@@ -221,11 +221,11 @@ None required — every success criterion in this plan is automated.
 
 #### Automated
 
-- [ ] 1.1 `composer test` passes (full suite, including the new/extended tests)
-- [ ] 1.2 `vendor/bin/pint` passes with no diffs on changed files
-- [ ] 1.3 `tests/Unit/Policies/AnalysisPolicyTest.php` passes both cases (owner true, non-owner false)
-- [ ] 1.4 Extended `UploadClipTest::test_another_users_analysis_is_not_found_on_show_status_and_clip` passes with the added body/content assertions
-- [ ] 1.5 Extended `RetryAnalysisTest::test_another_users_analysis_cannot_be_retried` passes with the added untouched-row assertions
+- [x] 1.1 `composer test` passes (full suite, including the new/extended tests) — 40528e2
+- [x] 1.2 `vendor/bin/pint` passes with no diffs on changed files — 40528e2
+- [x] 1.3 `tests/Unit/Policies/AnalysisPolicyTest.php` passes both cases (owner true, non-owner false) — 40528e2
+- [x] 1.4 Extended `UploadClipTest::test_another_users_analysis_is_not_found_on_show_status_and_clip` passes with the added body/content assertions — 40528e2
+- [x] 1.5 Extended `RetryAnalysisTest::test_another_users_analysis_cannot_be_retried` passes with the added untouched-row assertions — 40528e2
 
 ### Phase 2: Guardrail regression lock
 
