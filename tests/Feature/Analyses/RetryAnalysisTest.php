@@ -114,5 +114,10 @@ class RetryAnalysisTest extends TestCase
         $this->actingAs($stranger)
             ->post(route('analyses.retry', $analysis))
             ->assertNotFound();
+
+        // Untouched — the rejected request never reached the reset logic.
+        $analysis->refresh();
+        $this->assertSame(Analysis::STATUS_FAILED, $analysis->status);
+        $this->assertSame(Analysis::ERROR_INTERRUPTED, $analysis->error_code);
     }
 }

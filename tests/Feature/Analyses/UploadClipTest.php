@@ -9,12 +9,27 @@ use App\Support\ClipDiskUsage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class UploadClipTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        // The `analyses-upload` rate limiter (AppServiceProvider) is keyed
+        // by user id on the `array` cache driver, which persists for the
+        // whole PHPUnit process, not per test. RefreshDatabase can hand a
+        // later test's user the same id an earlier test already used,
+        // leaking throttle state under a randomized run order (e.g.
+        // Infection's forced executionOrder="defects,random"). Same fix as
+        // AnalyzeClipJobTest::tearDown().
+        Cache::flush();
+
+        parent::tearDown();
+    }
 
     public function test_successful_upload_creates_the_row_and_writes_the_file_at_its_path(): void
     {
@@ -66,21 +81,46 @@ class UploadClipTest extends TestCase
             'sha256' => hash('sha256', 'clip-contents'),
         ]);
 
-        $this->actingAs($stranger)
-            ->get(route('analyses.show', $analysis))
-            ->assertNotFound();
+        $showResponse = $this->actingAs($stranger)
+            ->get(route('analyses.show', $analysis));
+        $showResponse->assertNotFound();
+        // The 404 body must not leak the resource it's refusing to confirm
+        // exists — a future regression that swaps the status code but keeps
+        // rendering the Inertia page would still be caught here. Checking
+        // the distinctive path (not the bare numeric id) avoids a false
+        // pass against unrelated digits in a debug-mode error trace.
+        $showResponse->assertDontSee($analysis->path);
 
-        $this->actingAs($stranger)
-            ->get(route('analyses.status', $analysis))
-            ->assertNotFound();
+        // getJson (not get): the polling frontend sends Accept:
+        // application/json, which is what makes the exception handler
+        // return a JSON body to assert against instead of the HTML error
+        // page.
+        $statusResponse = $this->actingAs($stranger)
+            ->getJson(route('analyses.status', $analysis));
+        $statusResponse->assertNotFound();
+        // Same shape check as serialize(): none of its fields leaked.
+        $statusResponse->assertJsonMissing(['id' => $analysis->id]);
 
-        $this->actingAs($stranger)
-            ->get(route('analyses.clip', $analysis))
-            ->assertNotFound();
+        $clipResponse = $this->actingAs($stranger)
+            ->get(route('analyses.clip', $analysis));
+        $clipResponse->assertNotFound();
+        // A successful clip() response would be the video mime, not the
+        // abort's error page.
+        $this->assertNotSame('video/mp4', $clipResponse->headers->get('Content-Type'));
     }
 
     public function test_uploads_are_throttled_per_user(): void
     {
+        // Bus::fake(): this test is about the `analyses-upload` throttle
+        // middleware, not the analysis pipeline. Without it, QUEUE_CONNECTION
+        // =sync runs the real AnalyzeClip job (and real GeminiClient retry
+        // backoff) inline on every one of the 11 requests, stretching the
+        // loop's wall-clock time toward the rate limiter's 60s window and
+        // intermittently letting it expire mid-test — see the sibling
+        // test_successful_upload_... test above, which already fakes Bus
+        // for the same reason.
+        Bus::fake();
+
         $user = User::factory()->create();
 
         // Distinct content per request (not just per filename) so each

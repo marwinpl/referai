@@ -9,6 +9,7 @@ use App\Support\ClipDiskUsage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -87,7 +88,7 @@ class AnalysisController extends Controller
      */
     public function show(Request $request, Analysis $analysis): Response
     {
-        abort_unless($analysis->user_id === $request->user()->id, 404);
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
 
         return Inertia::render('analyses/show', [
             'analysis' => $this->serialize($analysis),
@@ -100,7 +101,7 @@ class AnalysisController extends Controller
      */
     public function status(Request $request, Analysis $analysis): JsonResponse
     {
-        abort_unless($analysis->user_id === $request->user()->id, 404);
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
 
         return response()->json($this->serialize($analysis));
     }
@@ -112,7 +113,7 @@ class AnalysisController extends Controller
      */
     public function clip(Request $request, Analysis $analysis): BinaryFileResponse
     {
-        abort_unless($analysis->user_id === $request->user()->id, 404);
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
 
         return response()->file(Storage::disk('clips')->path($analysis->path));
     }
@@ -126,7 +127,7 @@ class AnalysisController extends Controller
      */
     public function retry(Request $request, Analysis $analysis): RedirectResponse
     {
-        abort_unless($analysis->user_id === $request->user()->id, 404);
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
         abort_unless($analysis->isRetryable(), 403, 'Ta analiza nie może zostać ponowiona.');
 
         $analysis->status = Analysis::STATUS_PENDING;
