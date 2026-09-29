@@ -231,14 +231,14 @@ None required — every success criterion in this plan is automated.
 
 #### Automated
 
-- [ ] 2.1 `composer test` passes (full suite)
-- [ ] 2.2 New props-layer tests pass for both `succeeded` and `cannot_assess`
-- [ ] 2.3 New bypass-state test passes, documenting current pass-through behavior
+- [x] 2.1 `composer test` passes (full suite) — 6c8bc5f
+- [x] 2.2 New props-layer tests pass for both `succeeded` and `cannot_assess` — 6c8bc5f
+- [x] 2.3 New bypass-state test passes, documenting current pass-through behavior — 6c8bc5f
 
 ### Phase 3: Cookbook + test-plan sync
 
 #### Manual
 
-- [ ] 3.1 `test-plan.md` §6.4 reads as a resolved decision, not an open question
-- [ ] 3.2 `test-plan.md` §6.6 has this phase's 2-3 line entry
-- [ ] 3.3 `change.md` reflects the final state
+- [x] 3.1 `test-plan.md` §6.4 reads as a resolved decision, not an open question
+- [x] 3.2 `test-plan.md` §6.6 has this phase's 2-3 line entry
+- [x] 3.3 `change.md` reflects the final state
