@@ -1,7 +1,7 @@
 ---
 change_id: testing-guardrail-ownership-lock
 title: Regression tests for verdict-guardrail and analysis ownership checks
-status: implementing
+status: implemented
 created: 2026-09-28
 updated: 2026-09-29
 archived_at: null

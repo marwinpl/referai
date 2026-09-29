@@ -239,6 +239,6 @@ None required — every success criterion in this plan is automated.
 
 #### Manual
 
-- [x] 3.1 `test-plan.md` §6.4 reads as a resolved decision, not an open question
-- [x] 3.2 `test-plan.md` §6.6 has this phase's 2-3 line entry
-- [x] 3.3 `change.md` reflects the final state
+- [x] 3.1 `test-plan.md` §6.4 reads as a resolved decision, not an open question — dbed246
+- [x] 3.2 `test-plan.md` §6.6 has this phase's 2-3 line entry — dbed246
+- [x] 3.3 `change.md` reflects the final state — dbed246
