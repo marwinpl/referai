@@ -7,11 +7,26 @@ use App\Models\Analysis;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class RetryAnalysisTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        // Every POST to analyses.retry passes through the `analyses-upload`
+        // throttle middleware (routes/web.php) before the controller even
+        // runs — including the 3 tests below that then get rejected by
+        // abort_unless. The array cache driver persists for the whole
+        // PHPUnit process, so those hits leak into later tests unless
+        // flushed. Same fix as UploadClipTest::tearDown() /
+        // AnalysisShowTest::tearDown() (impl-review F1).
+        Cache::flush();
+
+        parent::tearDown();
+    }
 
     public function test_retry_resets_the_analysis_and_redispatches_the_job(): void
     {
