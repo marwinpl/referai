@@ -89,7 +89,7 @@ current session.
 | unit + integration (PHP) | PHPUnit (class-style, `composer test`) | ^12.5 | 23 pliki, dobre pokrycie Auth/Settings/Analyses; wzorzec `test_*` metody, `RefreshDatabase` |
 | API mocking | Laravel `Http::fake` | — | już używany wzorzec dla Gemini (`tests/Unit/Services/Gemini/GeminiClientTest.php`) |
 | unit + integration (JS/TS) | none yet | — | see §3 Phase 2 |
-| e2e | none yet | — | see §3 Phase 2 — narzędzie do wyboru przez research (brak Playwright MCP w tej sesji, decyzja lokalna) |
+| e2e | Laravel Dusk | — | entry point `composer dusk` (`bin/dusk.sh`); requires a file-based SQLite DB (not `:memory:`) and a real queue worker running alongside `php artisan serve`, since the web server and worker are separate OS processes that must see the same rows — see §6.3 |
 | accessibility | none | — | poza zakresem — zob. §7 (UI wyłączone z budżetu testowego) |
 | (optional) AI-native | not available in current session | n/a | brak Context7/Exa/Playwright MCP podpiętych w tej sesji |
 
@@ -110,7 +110,7 @@ phase lands; before that, the gate is `planned`.
 | lint (Pint) | local + CI | required | style drift |
 | typecheck (`tsc --noEmit`) | local + CI | planned — required after §3 Phase 2 | frontend type drift ahead of the new e2e layer |
 | unit + integration (`composer test`) | local + CI | required | backend logic regressions |
-| e2e on critical flow | CI on PR | planned — required after §3 Phase 2 | broken upload→verdict path |
+| e2e on critical flow | CI on PR | planned — required after §3 Phase 2; see §6.6 note (`upload-verdict-flow-smoke-test`) | broken upload→verdict path |
 | pre-prod manual smoke | between merge + prod | optional | production-only failures (billing, network, real devices) — already the pattern in `upload-clip-get-verdict` Phase 5 |
 
 ## 6. Cookbook Patterns
@@ -135,7 +135,14 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.3 Adding an e2e test
 
-- TBD — see §3 Phase 2.
+- **Tool**: Laravel Dusk. Run via `composer dusk` (`bin/dusk.sh`), never `php artisan dusk` directly — the script swaps in `.env.dusk.local` *before* starting `php artisan serve` and `php artisan queue:work` (not just around the `phpunit` invocation Dusk itself wraps), then runs a real async queue worker against a dedicated file-based SQLite DB (`database/dusk.sqlite`, distinct from the dev DB) so the web server and worker processes — two separate OS processes — see the same rows.
+- **External API determinism**: don't call the real Gemini API from an e2e test. Give the client under test a config-overridable base URL (`GeminiClient::apiBase()` → `config('services.gemini.base_url')`) and, in the Dusk env only, point it at a local config-gated stub route (`routes/dusk.php`, guarded by `services.gemini.fake_endpoint`) returning a fixed, deterministic response shaped like the real API.
+- **Selectors**: add `data-testid` attributes to the minimum set of elements the test asserts on or waits for, rather than coupling to copy (this app's UI text is Polish). Keep the count small and purposeful, not a blanket pass over every element.
+- **Fixtures**: real files Dusk drives through an actual browser file input need to live on disk (unlike PHPUnit's `UploadedFile::fake()`) — under `tests/Browser/fixtures/`.
+- **Async flow assertions**: wait for a terminal status (`waitForText()`/`waitUntilMissing()` on the terminal-state selector) with a generous-but-bounded timeout, not a fixed `sleep()` — the timeout only needs to cover queue-pickup latency plus a couple of poll ticks when the external dependency is stubbed.
+- **Reference test**: `tests/Browser/UploadVerdictFlowTest.php` (logs in via `loginAs()`, uploads a fixture clip, waits through the frontend's polling loop, asserts the verdict text and the video element's `src`).
+- **Run locally**: `composer dusk`.
+- **Resolved** (`upload-verdict-flow-smoke-test`, §3 Phase 2): CI wiring is a deliberate immediate follow-up, not done in this phase — see §5.
 
 ### 6.4 Adding an ownership check for a new endpoint
 
@@ -150,6 +157,10 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Centralizing `AnalysisPolicy` only works without leaking 404→403 by keeping the controller's own `abort_unless(..., 404)` and having it *consult* the policy via `Gate::forUser(...)->allows(...)`, never `$this->authorize()` (which throws and defaults to 403). Worth remembering before reaching for `authorize()`/`@can` anywhere in this app.
 - The frontend guardrail gap (`resources/js/pages/analyses/show.tsx` has no fallback UI for an empty `reasoning`, unlike the `cannot_assess` branch) was identified but deliberately left unfixed — locked by a backend test that documents current pass-through behavior, not fixed, since no JS/TS test runner exists yet to verify a frontend change automatically.
 - Found and fixed two unrelated pre-existing flaky tests in `tests/Feature/Analyses/UploadClipTest.php::test_uploads_are_throttled_per_user`: it dispatched the real `AnalyzeClip` job synchronously (`QUEUE_CONNECTION=sync`, no `Bus::fake()`), and lacked the `Cache::flush()` teardown its sibling `AnalyzeClipJobTest` already has — both let shared `array`-cache rate-limiter state leak across tests. Any new Feature test that dispatches `AnalyzeClip` should fake `Bus` (or flush cache in `tearDown()`) unless it specifically needs the real job to run.
+
+**§3 Phase 2 — Upload→verdict flow smoke test** (`upload-verdict-flow-smoke-test`, 2026-09-30):
+- §5's e2e gate stays `planned`, not `required`, on purpose. The smoke test itself shipped and passes locally via `composer dusk` (see §6.3, `UploadVerdictFlowTest.php`), but wiring it into `.github/workflows/ci.yml` as a blocking check was explicitly scoped out of this phase ("What We're NOT Doing" in the plan), not overlooked. Decision: land it working/stable locally first and let a brand-new e2e suite's early flakiness get shaken out before it can block unrelated PRs. CI wiring is a deliberate, *immediate* follow-up — not deferred indefinitely.
+- Also deliberately not done in this phase (see `plan.md` "What We're NOT Doing"): the stale-poll-response race (a status poll for analysis A landing after navigation to analysis B) is not fixed, only left undisturbed by the test's single linear flow; retry-after-failure has no e2e coverage (backend-layer coverage already exists in `RetryAnalysisTest.php`); the test calls a local stubbed Gemini endpoint, never the real API.
 
 ## 7. What We Deliberately Don't Test
 

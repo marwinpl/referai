@@ -309,16 +309,16 @@ Record this phase's decisions in `test-plan.md` and close out `change.md`, match
 
 #### Automated
 
-- [x] 3.1 `composer dusk` runs `tests/Browser/UploadVerdictFlowTest.php` and it passes
+- [x] 3.1 `composer dusk` runs `tests/Browser/UploadVerdictFlowTest.php` and it passes — adb4816
 
 #### Manual
 
-- [x] 3.2 Headed-Chrome run of `composer dusk` visually confirms the video actually plays
+- [x] 3.2 Headed-Chrome run of `composer dusk` visually confirms the video actually plays — adb4816
 
 ### Phase 4: Cookbook + test-plan sync
 
 #### Manual
 
-- [ ] 4.1 `test-plan.md` §4/§6.3 read as resolved, not "TBD"
-- [ ] 4.2 `test-plan.md` §5's e2e gate note records the CI-wiring follow-up explicitly
-- [ ] 4.3 `change.md` reflects the final state
+- [x] 4.1 `test-plan.md` §4/§6.3 read as resolved, not "TBD"
+- [x] 4.2 `test-plan.md` §5's e2e gate note records the CI-wiring follow-up explicitly
+- [x] 4.3 `change.md` reflects the final state
