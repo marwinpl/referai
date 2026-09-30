@@ -319,6 +319,6 @@ Record this phase's decisions in `test-plan.md` and close out `change.md`, match
 
 #### Manual
 
-- [x] 4.1 `test-plan.md` §4/§6.3 read as resolved, not "TBD"
-- [x] 4.2 `test-plan.md` §5's e2e gate note records the CI-wiring follow-up explicitly
-- [x] 4.3 `change.md` reflects the final state
+- [x] 4.1 `test-plan.md` §4/§6.3 read as resolved, not "TBD" — 7257c58
+- [x] 4.2 `test-plan.md` §5's e2e gate note records the CI-wiring follow-up explicitly — 7257c58
+- [x] 4.3 `change.md` reflects the final state — 7257c58

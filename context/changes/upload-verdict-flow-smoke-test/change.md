@@ -1,7 +1,7 @@
 ---
 change_id: upload-verdict-flow-smoke-test
 title: Upload verdict flow smoke test
-status: implementing
+status: implemented
 created: 2026-09-29
 updated: 2026-09-30
 archived_at: null
