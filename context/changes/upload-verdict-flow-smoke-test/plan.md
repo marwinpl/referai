@@ -294,16 +294,16 @@ Record this phase's decisions in `test-plan.md` and close out `change.md`, match
 
 #### Automated
 
-- [ ] 1.1 `composer show laravel/dusk` resolves an installed version
-- [ ] 1.2 `tests/Browser/ExampleTest.php`, `tests/DuskTestCase.php`, `.env.dusk.local.example` all exist
-- [ ] 1.3 `composer dusk` runs the scaffolded `ExampleTest` end-to-end with no manual steps
+- [x] 1.1 `composer show laravel/dusk` resolves an installed version — 71bd1d5
+- [x] 1.2 `tests/Browser/ExampleTest.php`, `tests/DuskTestCase.php`, `.env.dusk.local.example` all exist — 71bd1d5
+- [x] 1.3 `composer dusk` runs the scaffolded `ExampleTest` end-to-end with no manual steps — 71bd1d5
 
 ### Phase 2: Gemini stub endpoint
 
 #### Automated
 
-- [ ] 2.1 `composer test` (full PHPUnit suite) still passes
-- [ ] 2.2 New Feature test for the fake Gemini route asserts the expected response shape
+- [x] 2.1 `composer test` (full PHPUnit suite) still passes
+- [x] 2.2 New Feature test for the fake Gemini route asserts the expected response shape
 
 ### Phase 3: Selectors + the smoke test
 

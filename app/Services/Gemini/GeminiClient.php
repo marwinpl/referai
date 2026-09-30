@@ -97,7 +97,7 @@ class GeminiClient
     private function generate(array $mediaPart): GeminiVerdictResult
     {
         $response = $this->http()->post(
-            self::API_BASE.'/models/'.$this->model().':generateContent',
+            $this->apiBase().'/models/'.$this->model().':generateContent',
             [
                 'contents' => [
                     [
@@ -377,6 +377,16 @@ class GeminiClient
     private function model(): string
     {
         return (string) config('services.gemini.model');
+    }
+
+    /**
+     * Defaults to the real Gemini URL; overridden only in the Dusk
+     * environment (`.env.dusk.local`'s GEMINI_BASE_URL), which redirects
+     * `generate()` at a local fake endpoint instead of the real API.
+     */
+    private function apiBase(): string
+    {
+        return config('services.gemini.base_url') ?: self::API_BASE;
     }
 
     private function prompt(): string
