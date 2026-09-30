@@ -118,6 +118,7 @@ export default function ShowAnalysis({
                 </Link>
 
                 <video
+                    data-testid="analysis-video"
                     src={clip(analysis.id).url}
                     controls
                     className="w-full rounded-lg border"
@@ -126,7 +127,10 @@ export default function ShowAnalysis({
                 </video>
 
                 {isPending && !timedOut && (
-                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <div
+                        data-testid="analysis-pending"
+                        className="flex items-center gap-3 text-sm text-muted-foreground"
+                    >
                         <Spinner />
                         {analysis.status === 'pending'
                             ? 'Analiza oczekuje w kolejce...'
@@ -142,7 +146,10 @@ export default function ShowAnalysis({
 
                 {analysis.status === 'succeeded' && (
                     <div className="space-y-2 rounded-lg border p-4">
-                        <p className="text-lg font-semibold">
+                        <p
+                            data-testid="analysis-verdict"
+                            className="text-lg font-semibold"
+                        >
                             {analysis.verdict === 'foul'
                                 ? 'Faul'
                                 : 'Brak faulu'}

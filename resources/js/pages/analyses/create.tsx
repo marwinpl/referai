@@ -93,6 +93,7 @@ export default function CreateAnalysis() {
                             )}
 
                             <Button
+                                data-testid="clip-upload-submit"
                                 type="submit"
                                 disabled={processing || !!fileError}
                             >

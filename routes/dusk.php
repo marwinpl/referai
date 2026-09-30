@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -18,7 +19,14 @@ use Illuminate\Support\Facades\Route;
  * GeminiClient::parseResponse() expects: one candidate, finishReason=STOP,
  * and a JSON-encoded text payload matching the response schema. Not behind
  * auth/verified middleware — GeminiClient calls this server-to-server, not
- * through a logged-in browser session.
+ * through a logged-in browser session. CSRF is exempted for the same
+ * reason: a server-to-server POST carries no session/CSRF token, exactly
+ * like the real Gemini API call it stands in for — without this, every
+ * call 419s before reaching the closure below. This Laravel version's
+ * `web` group enforces CSRF via `PreventRequestForgery`, not the older
+ * `ValidateCsrfToken` name — verified in
+ * vendor/laravel/framework/.../Configuration/Middleware.php's `web` group
+ * array after the wrong class name silently no-op'd here once already.
  */
 Route::post('_dusk-testing/gemini/v1beta/models/{model}:generateContent', function () {
     abort_unless(config('services.gemini.fake_endpoint'), 404);
@@ -40,4 +48,6 @@ Route::post('_dusk-testing/gemini/v1beta/models/{model}:generateContent', functi
             ],
         ],
     ]);
-})->where('model', '[^:/]+')->name('dusk-testing.gemini.generate-content');
+})->where('model', '[^:/]+')
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->name('dusk-testing.gemini.generate-content');

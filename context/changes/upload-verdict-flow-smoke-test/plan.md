@@ -302,18 +302,18 @@ Record this phase's decisions in `test-plan.md` and close out `change.md`, match
 
 #### Automated
 
-- [x] 2.1 `composer test` (full PHPUnit suite) still passes
-- [x] 2.2 New Feature test for the fake Gemini route asserts the expected response shape
+- [x] 2.1 `composer test` (full PHPUnit suite) still passes — 6d88ca9
+- [x] 2.2 New Feature test for the fake Gemini route asserts the expected response shape — 6d88ca9
 
 ### Phase 3: Selectors + the smoke test
 
 #### Automated
 
-- [ ] 3.1 `composer dusk` runs `tests/Browser/UploadVerdictFlowTest.php` and it passes
+- [x] 3.1 `composer dusk` runs `tests/Browser/UploadVerdictFlowTest.php` and it passes
 
 #### Manual
 
-- [ ] 3.2 Headed-Chrome run of `composer dusk` visually confirms the video actually plays
+- [x] 3.2 Headed-Chrome run of `composer dusk` visually confirms the video actually plays
 
 ### Phase 4: Cookbook + test-plan sync
 
