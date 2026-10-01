@@ -142,6 +142,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Async flow assertions**: wait for a terminal status (`waitForText()`/`waitUntilMissing()` on the terminal-state selector) with a generous-but-bounded timeout, not a fixed `sleep()` — the timeout only needs to cover queue-pickup latency plus a couple of poll ticks when the external dependency is stubbed.
 - **Reference test**: `tests/Browser/UploadVerdictFlowTest.php` (logs in via `loginAs()`, uploads a fixture clip, waits through the frontend's polling loop, asserts the verdict text and the video element's `src`).
 - **Run locally**: `composer dusk`.
+- **DB isolation between tests**: don't reach for `RefreshDatabase`/`DatabaseMigrations` per-test — a Dusk run's web server and queue worker are separate OS processes from the test runner, so a per-test transaction or migration can't be shared across them. `bin/dusk.sh` resets the Dusk DB once per suite run (`migrate:fresh`), not once per test. Scope assertions by records the test itself just created (e.g. `where('user_id', $user->id)`) rather than assuming a clean slate, the way `UploadVerdictFlowTest.php` does.
 - **Resolved** (`upload-verdict-flow-smoke-test`, §3 Phase 2): CI wiring is a deliberate immediate follow-up, not done in this phase — see §5.
 
 ### 6.4 Adding an ownership check for a new endpoint

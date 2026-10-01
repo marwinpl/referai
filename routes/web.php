@@ -26,4 +26,11 @@ Route::middleware('guest')->group(function () {
 });
 
 require __DIR__.'/settings.php';
-require __DIR__.'/dusk.php';
+
+// Scoped to local/testing so the fake Gemini endpoint's route never exists in
+// production's route table at all — the config-gated abort_unless() inside
+// dusk.php is the per-request toggle within these environments, not the only
+// protection against it being reachable.
+if (app()->environment('local', 'testing')) {
+    require __DIR__.'/dusk.php';
+}
