@@ -466,7 +466,7 @@ Migracja `create_analyses_table` jest addytywna (nowa tabela, brak zmian w istni
 
 #### Manual
 
-- [ ] 5.2 `gemini:ping` na produkcji
+- [x] 5.2 `gemini:ping` na produkcji (via `railway run` z produkcyjnymi zmiennymi — HTTP 402 zniknął, klucz+billing Tier 1 potwierdzone działające; test outbound network *wewnątrz* kontenera pominięty za zgodą użytkownika — wymagałby rejestracji SSH key)
 - [ ] 5.3 Realny klip na produkcji → werdykt z uzasadnieniem
 - [ ] 5.4 Klip Files API / bez faulu / nieczytelny / >50MB — każdy scenariusz
 - [ ] 5.5 Odtwarzanie na iOS Safari i Androidzie (E16)

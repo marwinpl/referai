@@ -42,7 +42,7 @@
   - Tradeoff: Trzeba wybrać konkretny limit — decyzja produktowa.
   - Confidence: HIGH — wzorzec 1:1 z FortifyServiceProvider.
   - Blind spot: Wartość limitu nie jest ustalona w PRD/planie.
-- **Decision**: PENDING
+- **Decision**: FIXED — `RateLimiter::for('analyses-upload', ...)` w `AppServiceProvider::configureRateLimiting()`, `Limit::perMinute(10)->by(user_id)`, middleware `throttle:analyses-upload` na `analyses.store`/`analyses.retry`. Regresyjny test `test_uploads_are_throttled_per_user` (11. request w tej samej minucie → 429) z deliberate-break check: PASS.
 
 ### F2 — GeminiRateLimiter: check-then-hit nie jest atomowy
 
@@ -52,7 +52,7 @@
 - **Location**: app/Services/Gemini/GeminiRateLimiter.php
 - **Detail**: `tooManyAttempts()` (odczyt) i `hit()` (zapis) osobno — przy równoległych workerach możliwy TOCTOU przekraczający limit o (współbieżność−1). Dziś jeden worker, ryzyko niskie.
 - **Fix**: `RateLimiter::attempt()` (atomowy check+hit) zamiast osobnych wywołań.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED — jeden queue worker dziś, ryzyko praktyczne niskie; do rewizji, jeśli kolejka kiedyś skaluje się poziomo (2026-09-27).
 
 ### F3 — Dedup uploadu: wyścig bez blokady/unique constraint
 
@@ -71,7 +71,7 @@
   - Tradeoff: Blokada na SQLite mogłaby serializować uploady pod obciążeniem.
   - Confidence: MED — niezmierzone na tym stacku.
   - Blind spot: Wpływ na przepustowość.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED — ryzyko ograniczone przez rate limiter (F1) i cap Gemini; użytkownik zdecydował zaakceptować bez zmian kodu (2026-09-27).
 
 ### F4 — Wyścig: sweep osieroconych plików vs. zapis wiersza, niekorygowalny dead-end
 
@@ -90,7 +90,7 @@
   - Tradeoff: Nie zamyka wyścigu teoretycznie.
   - Confidence: HIGH — sprawdzony wzorzec.
   - Blind spot: Brak.
-- **Decision**: PENDING
+- **Decision**: FIXED (Fix A) — `AnalysisController::store()` tworzy wiersz `Analysis` (z docelowym `path`) PRZED zapisem pliku na dysk. Nowy test `test_successful_upload_creates_the_row_and_writes_the_file_at_its_path` z deliberate-break check: PASS.
 
 ### F5 — AnalysisPolicy: martwy kod, dwa źródła prawdy dla ownership
 
@@ -100,7 +100,7 @@
 - **Location**: app/Policies/AnalysisPolicy.php
 - **Detail**: Policy istnieje, ale nieużywana — 4 identyczne `abort_unless` w kontrolerze duplikują tę samą logikę, powiązane tylko komentarzem.
 - **Fix**: Usunąć `AnalysisPolicy` albo podłączyć ją przez `Gate`/`authorize()` zamiast duplikować logikę.
-- **Decision**: PENDING
+- **Decision**: FIXED — `app/Policies/AnalysisPolicy.php` usunięty (dead code); ownership check zostaje wyłącznie jako `abort_unless(...)` w kontrolerze, zgodnie z decyzją z plan review F6.
 
 ### F6 — Migracja: `model`/`prompt_version` nullable, nie w dosłownym kontrakcie planu
 
@@ -110,7 +110,7 @@
 - **Location**: database/migrations/2026_09_23_120000_create_analyses_table.php:31-32
 - **Detail**: Poprawna, udokumentowana adaptacja — Faza 1 nie wypełnia tych pól, robi to Faza 3.
 - **Fix**: brak — informacyjne.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED (2026-09-27).
 
 ### F7 — `show.tsx` używa `Spinner`, nie nowego `Progress`
 
@@ -120,7 +120,7 @@
 - **Location**: resources/js/pages/analyses/show.tsx
 - **Detail**: Rozsądna substytucja (indeterminate lepiej pasuje niż determinate bar); `Progress` używany tylko w formularzu.
 - **Fix**: brak.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED (2026-09-27).
 
 ### F8 — Niezaplanowane pliki: `bootstrap/app.php`, `dashboard.tsx`
 
@@ -129,7 +129,7 @@
 - **Dimension**: Scope Discipline
 - **Detail**: Oba uzasadnione i udokumentowane w commit message Fazy 4 (naprawa blokującego bugu infra + reachability featureu).
 - **Fix**: brak.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED (2026-09-27).
 
 ### F9 — `SweepOrphanClips`: nieograniczony `pluck()` wszystkich ścieżek
 
@@ -139,7 +139,7 @@
 - **Location**: app/Console/Commands/SweepOrphanClips.php:28
 - **Detail**: Nieistotne przy MVP-owej skali.
 - **Fix**: brak pilny.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED (2026-09-27).
 
 ### F10 — `GeminiClient`: stały 10s backoff, brak odczytu `Retry-After`
 
@@ -149,4 +149,4 @@
 - **Location**: app/Services/Gemini/GeminiClient.php:369-375
 - **Detail**: Dzienny/godzinowy cap to główna linia obrony przed throttlingiem.
 - **Fix**: brak pilny.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED (2026-09-27).
