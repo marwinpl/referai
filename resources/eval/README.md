@@ -43,6 +43,5 @@ Or against a different manifest (e.g. a fixture in tests):
 php artisan analyses:eval-verdicts --manifest=path/to/manifest.json
 ```
 
-Results are written to
-`context/changes/upload-clip-get-verdict/eval-results.md` and echoed to the
+Results are written to `storage/app/eval-results.md` and echoed to the
 console.

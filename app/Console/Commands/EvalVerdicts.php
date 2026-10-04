@@ -264,7 +264,12 @@ class EvalVerdicts extends Command
      */
     private function writeResultsFile(string $manifestPath, array $summary, array $perClipResults): void
     {
-        $outputPath = base_path('context/changes/upload-clip-get-verdict/eval-results.md');
+        // Not under context/changes/ — that folder is workflow-ephemeral (archived
+        // once the change is done, read-only by convention afterward). storage/app/
+        // matches this repo's existing pattern for generated/runtime files (see the
+        // 'clips' disk in config/filesystems.php) and storage/app/.gitignore already
+        // excludes loose files here, so the report never gets committed by accident.
+        $outputPath = storage_path('app/eval-results.md');
 
         $lines = [];
         $lines[] = '# Eval results: analyses:eval-verdicts';
