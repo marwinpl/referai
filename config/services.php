@@ -28,6 +28,15 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL'),
+        'daily_cap' => env('GEMINI_DAILY_CAP', 100),
+        'hourly_cap_per_user' => env('GEMINI_HOURLY_CAP_PER_USER', 10),
+        'base_url' => env('GEMINI_BASE_URL'),
+        'fake_endpoint' => env('GEMINI_FAKE_ENDPOINT', false),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

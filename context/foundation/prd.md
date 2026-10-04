@@ -1,6 +1,6 @@
 ---
 project: "ReferAI"
-version: 1
+version: 2
 status: draft
 created: 2026-09-19
 context_type: greenfield
@@ -50,6 +50,16 @@ Rozstrzyganie spornych sytuacji do tej pory wymagało albo oficjalnego sędziego
 - Ocena ogranicza się do fauli kontaktowych (wślizgi, popchnięcia, gra ręką); sytuacje wymagające oceny przewagi gry, wyraźnej szansy na gola czy intencji zawodnika są poza zakresem MVP
 - Jeśli klip jest zbyt długi, nieczytelny lub poza zakresem oceny, aplikacja komunikuje to zamiast zwracać niepewny werdykt
 
+### US-02: Gracz grupuje klipy z jednego meczu w folder
+
+- **Given** zalogowany gracz wgrywający klip
+- **When** wybiera istniejący folder meczu lub tworzy nowy podczas uploadu
+- **Then** klip trafia do historii przypisany do tego folderu, a gracz może później przeglądać wszystkie klipy z danego meczu razem
+
+#### Acceptance Criteria
+- Gracz może edytować nazwę folderu i usunąć folder
+- Usunięcie folderu nie usuwa przypisanych klipów — wracają do ogólnej historii bez przypisania do folderu
+
 ## Functional Requirements
 
 - FR-001: Gracz może zalogować się do aplikacji (email/OAuth). Priority: must-have
@@ -59,7 +69,15 @@ Rozstrzyganie spornych sytuacji do tej pory wymagało albo oficjalnego sędziego
 - FR-003: Gracz otrzymuje werdykt (faul kontaktowy / nie faul) wraz z tekstowym uzasadnieniem, wygenerowany przez model AI na podstawie wgranego klipu. Priority: must-have
   > Socratic: Kontrargument rozważony: "model AI może się mylić, co obniża zaufanie i może wywoływać nowe spory zamiast kończyć stare". Rozstrzygnięcie: zostaje; ryzyko mitygowane zawężeniem MVP do jednoznacznych fauli kontaktowych oraz guardrailem wymagającym uzasadnienia tekstowego, żeby gracze mogli samodzielnie ocenić trafność werdyktu zamiast mu ślepo ufać.
 - FR-004: Gracz może przeglądać historię swoich wcześniejszych analiz (klipy + werdykty). Priority: must-have
-  > Socratic: Kontrargument rozważony: "jeśli grupa gra sporadycznie z różnymi ludźmi, historia pojedynczego gracza ma niską wartość". Rozstrzygnięcie: zostaje; persona z Fazy 1 to gracz z własnej, powtarzalnej grupy znajomych/lokalnej ligi — regularność składu czyni historię wartościową dla tej grupy docelowej.
+  > Socratic: Kontrargument rozważony: "jeśli grupa gra sporadycznie z różnymi ludźmi, historia pojedynczego gracza ma niską wartość". Rozstrzygnięcie: zostaje; persona to gracz z własnej, powtarzalnej grupy znajomych/lokalnej ligi — regularność składu czyni historię wartościową dla tej grupy docelowej.
+- FR-005: Gracz może utworzyć folder reprezentujący mecz (nowy lub wybrać istniejący) podczas wgrywania klipu, aby pogrupować powiązane analizy. Priority: must-have
+  > Socratic: Kontrargument rozważony: "wybór/tworzenie folderu przy każdym uploadzie dodaje tarcie w sytuacji 'na gorąco'". Rozstrzygnięcie: zostaje bez zmian — brak kontrargumentu uznanego za rozstrzygający.
+- FR-006: Gracz przegląda historię analiz pogrupowaną według folderów meczów. Priority: must-have
+  > Socratic: Kontrargument rozważony: "dodatkowy poziom nawigacji komplikuje prosty UI historii przy małej liczbie klipów". Rozstrzygnięcie: zostaje bez zmian — brak kontrargumentu uznanego za rozstrzygający.
+- FR-007: Gracz może edytować nazwę folderu meczu. Priority: must-have
+  > Socratic: Kontrargument rozważony: "to dodatkowa powierzchnia UI na MVP, której można uniknąć generując nazwę automatycznie (np. z datą)". Rozstrzygnięcie: zostaje; użytkownik świadomie chce pełnego CRUD (create/read/update/delete) na folderach dla kompletności wymagań zarządzania danymi.
+- FR-008: Gracz może usunąć folder meczu; klipy przypisane do usuniętego folderu pozostają w historii, tracąc tylko przypisanie do folderu. Priority: must-have
+  > Socratic: Kontrargument rozważony: "usuwanie folderów może być mylące, jeśli klipy 'znikają' z widoku pogrupowanego mimo że nadal istnieją". Rozstrzygnięcie: zostaje; ryzyko mitygowane jasnym komunikatem przy usuwaniu folderu, że klipy nie są kasowane, tylko wracają do ogólnej historii bez przypisania do folderu.
 
 ## Non-Functional Requirements
 

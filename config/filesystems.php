@@ -60,6 +60,12 @@ return [
             'report' => false,
         ],
 
+        'clips' => [
+            'driver' => 'local',
+            'root' => env('CLIPS_PATH', storage_path('app/clips')),
+            'throw' => true,
+        ],
+
     ],
 
     /*

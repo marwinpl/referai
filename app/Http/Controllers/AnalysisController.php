@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreAnalysisRequest;
+use App\Jobs\AnalyzeClip;
+use App\Models\Analysis;
+use App\Support\ClipDiskUsage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class AnalysisController extends Controller
+{
+    /**
+     * Render the upload form. No props needed — the form doesn't need
+     * server data.
+     */
+    public function create(): Response
+    {
+        return Inertia::render('analyses/create');
+    }
+
+    /**
+     * Validate and store an uploaded clip, then dispatch the analysis
+     * pipeline (Phase 3) on the created row.
+     */
+    public function store(StoreAnalysisRequest $request, ClipDiskUsage $diskUsage): RedirectResponse
+    {
+        $file = $request->file('clip');
+        $sha256 = hash_file('sha256', $file->getRealPath());
+
+        $existing = Analysis::query()
+            ->where('user_id', $request->user()->id)
+            ->where('sha256', $sha256)
+            ->where('created_at', '>=', now()->subMinutes(10))
+            ->first();
+
+        if ($existing) {
+            return to_route('analyses.show', $existing);
+        }
+
+        $percentUsed = $diskUsage->percentUsed();
+
+        if ($percentUsed !== null && $percentUsed > 90) {
+            throw ValidationException::withMessages([
+                'clip' => 'Za mało miejsca na dysku, spróbuj później.',
+            ]);
+        }
+
+        // Row created BEFORE the file is written (not after) so
+        // clips:sweep-orphans — which deletes any file on the `clips` disk
+        // with no matching Analysis.path — can never observe this file
+        // mid-upload and delete it out from under a request that's about to
+        // reference it (plan review F4).
+        $filename = Str::ulid().'.'.$file->getClientOriginalExtension();
+        $path = $request->user()->id.'/'.$filename;
+
+        $analysis = Analysis::create([
+            'user_id' => $request->user()->id,
+            'status' => Analysis::STATUS_PENDING,
+            'path' => $path,
+            'mime' => $file->getMimeType(),
+            'size' => $file->getSize(),
+            'sha256' => $sha256,
+        ]);
+
+        Storage::disk('clips')->putFileAs(
+            (string) $request->user()->id,
+            $file,
+            $filename,
+        );
+
+        AnalyzeClip::dispatch($analysis->id);
+
+        return to_route('analyses.show', $analysis);
+    }
+
+    /**
+     * Render the analysis result page.
+     */
+    public function show(Request $request, Analysis $analysis): Response
+    {
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
+
+        return Inertia::render('analyses/show', [
+            'analysis' => $this->serialize($analysis),
+        ]);
+    }
+
+    /**
+     * JSON endpoint polled by the (Phase 4) frontend while an analysis is
+     * pending/processing.
+     */
+    public function status(Request $request, Analysis $analysis): JsonResponse
+    {
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
+
+        return response()->json($this->serialize($analysis));
+    }
+
+    /**
+     * Serve the stored clip privately. BinaryFileResponse supports HTTP
+     * Range natively for local files. A stranger's clip 404s (not 403) so
+     * we don't reveal that the analysis exists (E15).
+     */
+    public function clip(Request $request, Analysis $analysis): BinaryFileResponse
+    {
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
+
+        return response()->file(Storage::disk('clips')->path($analysis->path));
+    }
+
+    /**
+     * Re-run the analysis pipeline on the already-uploaded clip — no
+     * re-upload. Only allowed for the outcomes Analysis::isRetryable()
+     * considers transient (interrupted / rate_limited / daily_cap_exceeded);
+     * a retry started the same day a daily cap was hit will legitimately
+     * hit that same cap again — expected, not a bug.
+     */
+    public function retry(Request $request, Analysis $analysis): RedirectResponse
+    {
+        abort_unless(Gate::forUser($request->user())->allows('view', $analysis), 404);
+        abort_unless($analysis->isRetryable(), 403, 'Ta analiza nie może zostać ponowiona.');
+
+        $analysis->status = Analysis::STATUS_PENDING;
+        $analysis->verdict = null;
+        $analysis->reasoning = null;
+        $analysis->law_reference = null;
+        $analysis->confidence = null;
+        $analysis->cannot_assess_reason = null;
+        $analysis->error_code = null;
+        $analysis->started_at = null;
+        $analysis->finished_at = null;
+        $analysis->save();
+
+        AnalyzeClip::dispatch($analysis->id);
+
+        return to_route('analyses.show', $analysis);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serialize(Analysis $analysis): array
+    {
+        return [
+            'id' => $analysis->id,
+            'status' => $analysis->status,
+            'verdict' => $analysis->verdict,
+            'reasoning' => $analysis->reasoning,
+            'law_reference' => $analysis->law_reference,
+            'cannot_assess_reason' => $analysis->cannot_assess_reason,
+            'error_code' => $analysis->error_code,
+            'retryable' => $analysis->isRetryable(),
+        ];
+    }
+}
