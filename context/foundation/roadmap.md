@@ -1,7 +1,7 @@
 ---
 project: "ReferAI"
 version: 1
-status: draft
+status: active
 created: 2026-09-23
 updated: 2026-10-04
 prd_version: 2
@@ -43,11 +43,11 @@ Amatorscy gracze bez dostępu do oficjalnego sędziego kłócą się o sporne ko
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | private-clip-storage | (foundation) prywatny dysk na klipy skonfigurowany na wolumenie Railway | — | NFR (prywatność klipu) | ready |
-| F-02 | gemini-client-billing-gate | (foundation) klient Gemini + płatny billing (Tier 1) podłączone | — | FR-003, NFR (prywatność klipu) | ready |
+| F-01 | private-clip-storage | (foundation) prywatny dysk na klipy skonfigurowany na wolumenie Railway | — | NFR (prywatność klipu) | done |
+| F-02 | gemini-client-billing-gate | (foundation) klient Gemini + płatny billing (Tier 1) podłączone | — | FR-003, NFR (prywatność klipu) | done |
 | S-01 | upload-clip-get-verdict | wgrać klip i w tej samej sesji dostać werdykt z uzasadnieniem | F-01, F-02 | US-01, FR-001, FR-002, FR-003 | done |
-| S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | proposed |
-| S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | proposed |
+| S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | ready |
+| S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | ready |
 | S-04 | manage-match-folders | zmienić nazwę lub usunąć folder meczu | S-03 | US-02, FR-007, FR-008 | proposed |
 
 ## Baseline
@@ -74,7 +74,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Wolumen montuje się jako root (zweryfikowane ustalenie w `infrastructure.md`) — bootstrap dysku potrzebuje jawnego kroku `mkdir`/`chown`, inaczej pierwszy deploy padnie na błędzie uprawnień przy zapisie.
-- **Status:** ready
+- **Status:** done — zrealizowane w ramach `upload-clip-get-verdict` (S-01) Faza 1, nie jako osobna zmiana `private-clip-storage`. Zaktualizowano 2026-10-04 przy `/10x-roadmap` po archiwizacji S-01.
 
 ### F-02: Klient Gemini i bramka billingowa
 
@@ -88,7 +88,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Unknowns:**
   - Aktualizacja 2026-09-23: `GEMINI_API_KEY` ustawiony lokalnie i w Railway; deploy z nowym sekretem jeszcze się buduje. Do zweryfikowania przy implementacji: czy billing jest faktycznie Tier 1 (nie tylko klucz obecny), i realne wywołanie API po zakończonym deployu (`gemini:ping` lub równoważne). — Owner: team (weryfikacja przy `/10x-plan`/`/10x-implement`). Block: no.
 - **Risk:** To była jednorazowa, ludzka bramka z realnymi pieniędzmi (karta + billing) w budżecie pracy po godzinach solo — teraz w większości zaadresowana (klucz podłączony w obu miejscach); zostaje tylko potwierdzenie działania po deployu.
-- **Status:** ready
+- **Status:** done — zrealizowane w ramach `upload-clip-get-verdict` (S-01) Faza 2; `gemini:ping` na produkcji potwierdzony (HTTP 402 zniknął, billing Tier 1 działa — patrz archiwalny `plan.md` 5.2). Nie jako osobna zmiana `gemini-client-billing-gate`. Zaktualizowano 2026-10-04 przy `/10x-roadmap` po archiwizacji S-01.
 
 ## Slices
 
@@ -115,7 +115,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Niskie — to czysty widok odczytu nad danymi, które S-01 już tworzy; jedyna realna decyzja (paginacja — PRD tego nie precyzuje) jest wystarczająco mała dla `/10x-plan`.
-- **Status:** proposed
+- **Status:** ready — S-01 (jedyny prerequisite) ma status `done`.
 
 ### S-03: Gracz grupuje klipy z jednego meczu w folder
 
@@ -127,7 +127,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Rozszerza flow uploadu zbudowany w S-01 (dodaje wybór folderu) — sekwencjonowanie tego zaraz po S-01, a nie głęboko w backlogu, oszczędza ponowne otwieranie tego samego flow dwa razy.
-- **Status:** proposed
+- **Status:** ready — S-01 (jedyny prerequisite) ma status `done`.
 
 ### S-04: Gracz zarządza folderami meczów
 
@@ -145,11 +145,11 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 
 | Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes |
 | --- | --- | --- | --- | --- |
-| F-01 | private-clip-storage | Configure private clip storage disk on Railway volume | yes | Run `/10x-plan private-clip-storage` |
-| F-02 | gemini-client-billing-gate | Connect Google Cloud billing (Tier 1) and wire Gemini client | yes | Klucz podłączony lokalnie + Railway (deploy w trakcie) — zweryfikuj realnym wywołaniem przy planowaniu |
-| S-01 | upload-clip-get-verdict | Upload clip and get AI verdict in one session | no | Czeka na F-01 i F-02 |
-| S-02 | browse-verdict-history | Browse own verdict history | no | Czeka na S-01 |
-| S-03 | group-clips-by-match | Group clips into match folders | no | Czeka na S-01 |
+| F-01 | private-clip-storage | Configure private clip storage disk on Railway volume | done | Zrealizowane w `upload-clip-get-verdict` (S-01) Faza 1 — brak osobnego planu |
+| F-02 | gemini-client-billing-gate | Connect Google Cloud billing (Tier 1) and wire Gemini client | done | Zrealizowane w `upload-clip-get-verdict` (S-01) Faza 2 — brak osobnego planu |
+| S-01 | upload-clip-get-verdict | Upload clip and get AI verdict in one session | done | Zarchiwizowane 2026-10-04 → `context/archive/2026-09-23-upload-clip-get-verdict/` |
+| S-02 | browse-verdict-history | Browse own verdict history | yes | Odblokowane — S-01 `done`. Run `/10x-plan browse-verdict-history` |
+| S-03 | group-clips-by-match | Group clips into match folders | yes | Odblokowane — S-01 `done`. Run `/10x-plan group-clips-by-match`. Równolegle z S-02 |
 | S-04 | manage-match-folders | Rename/delete match folders | no | Czeka na S-03 |
 
 ## Open Roadmap Questions
