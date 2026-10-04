@@ -37,7 +37,7 @@ class EvalVerdictsCommandTest extends TestCase
         file_put_contents($this->clip1Path, str_repeat('x', 1024));
         file_put_contents($this->clip2Path, str_repeat('x', 1024));
 
-        $this->resultsPath = base_path('context/changes/upload-clip-get-verdict/eval-results.md');
+        $this->resultsPath = storage_path('app/eval-results.md');
 
         if (is_file($this->resultsPath)) {
             $this->preExistingResultsContent = file_get_contents($this->resultsPath);

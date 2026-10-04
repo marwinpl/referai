@@ -1,10 +1,10 @@
 ---
 change_id: upload-clip-get-verdict
 title: Upload klipu i werdykt AI w jednej sesji
-status: impl_reviewed
+status: archived
 created: 2026-09-23
-updated: 2026-09-27
-archived_at: null
+updated: 2026-10-04
+archived_at: 2026-10-04T13:00:14Z
 ---
 
 ## Notes
