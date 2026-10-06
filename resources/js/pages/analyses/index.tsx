@@ -1,11 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
+import { ChevronDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { create, index, show } from '@/routes/analyses';
 import type { AnalysisStatus, Verdict } from '@/types';
 
@@ -19,10 +20,9 @@ type AnalysisListItem = {
     created_at: string;
 };
 
-type PaginationLink = {
-    url: string | null;
-    label: string;
-    active: boolean;
+type AnalysisGroup = {
+    folder: { id: number; name: string } | null;
+    analyses: AnalysisListItem[];
 };
 
 // Mirrors the Badge the status itself gets.
@@ -73,14 +73,7 @@ function formatDate(isoDate: string): string {
     });
 }
 
-export default function AnalysesIndex({
-    analyses,
-}: {
-    analyses: {
-        data: AnalysisListItem[];
-        links: PaginationLink[];
-    };
-}) {
+export default function AnalysesIndex({ groups }: { groups: AnalysisGroup[] }) {
     return (
         <>
             <Head title="Historia analiz" />
@@ -90,7 +83,7 @@ export default function AnalysesIndex({
                     Historia analiz
                 </h1>
 
-                {analyses.data.length === 0 ? (
+                {groups.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         Brak analiz w historii.{' '}
                         <Link href={create()} className="underline">
@@ -98,99 +91,86 @@ export default function AnalysesIndex({
                         </Link>
                     </p>
                 ) : (
-                    <>
-                        <div className="space-y-3">
-                            {analyses.data.map((analysis) => (
-                                <Link
-                                    key={analysis.id}
-                                    href={show(analysis.id)}
-                                    className="block"
-                                >
-                                    <Card className="transition-colors hover:bg-accent/50">
-                                        <CardHeader>
-                                            <div className="flex items-center justify-between gap-2">
-                                                <CardTitle className="text-sm text-muted-foreground">
-                                                    {formatDate(
-                                                        analysis.created_at,
-                                                    )}
-                                                </CardTitle>
-                                                <Badge
-                                                    variant={
-                                                        STATUS_BADGE_VARIANT[
-                                                            analysis.status
-                                                        ]
-                                                    }
-                                                >
-                                                    {
-                                                        STATUS_LABEL[
-                                                            analysis.status
-                                                        ]
-                                                    }
-                                                </Badge>
-                                            </div>
-                                        </CardHeader>
-                                        <CardContent className="space-y-1">
-                                            <p className="text-sm font-medium">
-                                                {outcomeCopy(analysis)}
-                                            </p>
-                                            {analysis.status ===
-                                                'succeeded' &&
-                                                analysis.reasoning && (
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {analysis.reasoning}
-                                                    </p>
-                                                )}
-                                            {analysis.status ===
-                                                'succeeded' &&
-                                                analysis.law_reference && (
-                                                    <p className="text-sm text-muted-foreground">
-                                                        Przepis: {analysis.law_reference}
-                                                    </p>
-                                                )}
-                                        </CardContent>
-                                    </Card>
-                                </Link>
-                            ))}
-                        </div>
+                    <div className="space-y-4">
+                        {groups.map((group) => (
+                            <Collapsible
+                                key={group.folder?.id ?? 'unassigned'}
+                                defaultOpen
+                                className="space-y-3"
+                            >
+                                <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 rounded-md border px-4 py-2 text-left text-sm font-medium transition-colors hover:bg-accent/50 [&[data-state=open]_svg]:rotate-180">
+                                    <span>
+                                        {group.folder?.name ?? 'Bez folderu'}{' '}
+                                        <span className="text-muted-foreground">
+                                            ({group.analyses.length})
+                                        </span>
+                                    </span>
+                                    <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform" />
+                                </CollapsibleTrigger>
 
-                        {/* dangerouslySetInnerHTML below is safe: `link.label`
-                            comes only from Laravel's own paginator (a page
-                            number, or its fixed "&laquo; Previous"/"Next
-                            &raquo;" strings) — never request-derived text.
-                            Re-check this if `links` ever starts carrying
-                            anything request-driven. */}
-                        <nav className="flex flex-wrap items-center gap-1">
-                            {analyses.links.map((link, linkIndex) =>
-                                link.url === null ? (
-                                    <span
-                                        key={linkIndex}
-                                        className="rounded-md px-3 py-1 text-sm text-muted-foreground"
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                ) : link.active ? (
-                                    <span
-                                        key={linkIndex}
-                                        aria-current="page"
-                                        className="rounded-md bg-primary px-3 py-1 text-sm text-primary-foreground"
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                ) : (
-                                    <Link
-                                        key={linkIndex}
-                                        href={link.url}
-                                        className="rounded-md px-3 py-1 text-sm underline"
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                ),
-                            )}
-                        </nav>
-                    </>
+                                <CollapsibleContent className="space-y-3">
+                                    {group.analyses.map((analysis) => (
+                                        <Link
+                                            key={analysis.id}
+                                            href={show(analysis.id)}
+                                            className="block"
+                                        >
+                                            <Card className="transition-colors hover:bg-accent/50">
+                                                <CardHeader>
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <CardTitle className="text-sm text-muted-foreground">
+                                                            {formatDate(
+                                                                analysis.created_at,
+                                                            )}
+                                                        </CardTitle>
+                                                        <Badge
+                                                            variant={
+                                                                STATUS_BADGE_VARIANT[
+                                                                    analysis
+                                                                        .status
+                                                                ]
+                                                            }
+                                                        >
+                                                            {
+                                                                STATUS_LABEL[
+                                                                    analysis
+                                                                        .status
+                                                                ]
+                                                            }
+                                                        </Badge>
+                                                    </div>
+                                                </CardHeader>
+                                                <CardContent className="space-y-1">
+                                                    <p className="text-sm font-medium">
+                                                        {outcomeCopy(analysis)}
+                                                    </p>
+                                                    {analysis.status ===
+                                                        'succeeded' &&
+                                                        analysis.reasoning && (
+                                                            <p className="text-sm text-muted-foreground">
+                                                                {
+                                                                    analysis.reasoning
+                                                                }
+                                                            </p>
+                                                        )}
+                                                    {analysis.status ===
+                                                        'succeeded' &&
+                                                        analysis.law_reference && (
+                                                            <p className="text-sm text-muted-foreground">
+                                                                Przepis:{' '}
+                                                                {
+                                                                    analysis.law_reference
+                                                                }
+                                                            </p>
+                                                        )}
+                                                </CardContent>
+                                            </Card>
+                                        </Link>
+                                    ))}
+                                </CollapsibleContent>
+                            </Collapsible>
+                        ))}
+                    </div>
                 )}
             </div>
         </>

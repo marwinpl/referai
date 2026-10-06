@@ -446,26 +446,26 @@ newly uploaded clip with no folder chosen).
 
 #### Automated
 
-- [x] 2.1 `composer test` passes, including the rewritten `BrowseVerdictHistoryTest.php`
-- [x] 2.2 A stranger's analyses and folders never appear in any group
-- [x] 2.3 Group ordering follows most-recent-activity, not folder age
-- [x] 2.4 The "Bez folderu" group appears and orders purely by its own newest clip
-- [x] 2.5 `vendor/bin/pint` reports no changes needed on touched files
+- [x] 2.1 `composer test` passes, including the rewritten `BrowseVerdictHistoryTest.php` — e6a33ce
+- [x] 2.2 A stranger's analyses and folders never appear in any group — e6a33ce
+- [x] 2.3 Group ordering follows most-recent-activity, not folder age — e6a33ce
+- [x] 2.4 The "Bez folderu" group appears and orders purely by its own newest clip — e6a33ce
+- [x] 2.5 `vendor/bin/pint` reports no changes needed on touched files — e6a33ce
 
 #### Manual
 
-- [x] 2.6 Visiting `/analyses` with mixed foldered/unfoldered clips shows the expected grouping and order
+- [x] 2.6 Visiting `/analyses` with mixed foldered/unfoldered clips shows the expected grouping and order — e6a33ce
 
 ### Phase 3: Frontend — folder picker & grouped history UI
 
 #### Automated
 
-- [ ] 3.1 `composer test` passes (Inertia component assertions resolve against the now-existing `.tsx` files)
-- [ ] 3.2 Type-check completes with no errors in the two touched files
+- [x] 3.1 `composer test` passes (Inertia component assertions resolve against the now-existing `.tsx` files)
+- [x] 3.2 Type-check completes with no errors in the two touched files
 
 #### Manual
 
-- [ ] 3.3 Creating a new folder via "+ Nowy folder" works end to end and the clip appears under it
-- [ ] 3.4 Selecting an existing folder from the dropdown adds the clip to that folder's group
-- [ ] 3.5 The history page shows collapsible sections per folder plus "Bez folderu", with no page-number links
-- [ ] 3.6 A second test account's folders and clips never appear
+- [x] 3.3 Creating a new folder via "+ Nowy folder" works end to end and the clip appears under it
+- [x] 3.4 Selecting an existing folder from the dropdown adds the clip to that folder's group
+- [x] 3.5 The history page shows collapsible sections per folder plus "Bez folderu", with no page-number links
+- [x] 3.6 A second test account's folders and clips never appear

@@ -7,6 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { create } from '@/routes/analyses';
 
 // Mirrors StoreAnalysisRequest::rules() (app/Http/Requests/StoreAnalysisRequest.php):
@@ -15,6 +22,15 @@ import { create } from '@/routes/analyses';
 // sniffing) remains the source of truth.
 const MAX_SIZE_BYTES = 51200 * 1024;
 const ALLOWED_EXTENSIONS = ['mp4', 'mov', 'webm', '3gp'];
+
+// "Bez folderu" (no folder) is the empty-string value: ConvertEmptyStringsToNull
+// (part of Laravel's default global middleware stack) turns it into null
+// before StoreAnalysisRequest validates, which is what its `nullable`
+// match_folder_id rule expects.
+const NO_FOLDER_VALUE = '';
+// Sentinel for "create a new folder" — never sent as match_folder_id. See
+// the Select's dynamic `name` below.
+const NEW_FOLDER_VALUE = '__new__';
 
 function clientFileError(file: File): string | null {
     const extension = file.name.split('.').pop()?.toLowerCase();
@@ -30,9 +46,27 @@ function clientFileError(file: File): string | null {
     return null;
 }
 
-export default function CreateAnalysis() {
+export default function CreateAnalysis({
+    matchFolders,
+}: {
+    matchFolders: { id: number; name: string }[];
+}) {
     const [fileError, setFileError] = useState<string | null>(null);
     const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+    const [folderValue, setFolderValue] = useState<string>(NO_FOLDER_VALUE);
+    const [newFolderName, setNewFolderName] = useState('');
+    const isCreatingNewFolder = folderValue === NEW_FOLDER_VALUE;
+
+    function handleFolderValueChange(value: string) {
+        setFolderValue(value);
+
+        if (value !== NEW_FOLDER_VALUE) {
+            // Clear the stale text so it can't be submitted alongside a
+            // chosen existing folder — the Input itself unmounts below, but
+            // the local state shouldn't linger either.
+            setNewFolderName('');
+        }
+    }
 
     return (
         <>
@@ -77,8 +111,80 @@ export default function CreateAnalysis() {
                                     rozmiar: 50 MB.
                                 </p>
 
-                                <InputError message={fileError ?? errors.clip} />
+                                <InputError
+                                    message={fileError ?? errors.clip}
+                                />
                             </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="match_folder_id">
+                                    Folder meczowy
+                                </Label>
+
+                                <Select
+                                    // No `name` while creating a new folder —
+                                    // Radix's hidden native <select> only
+                                    // submits when the Root has one, so this
+                                    // keeps match_folder_id out of the
+                                    // request entirely instead of sending the
+                                    // "+ Nowy folder" sentinel as its value.
+                                    name={
+                                        isCreatingNewFolder
+                                            ? undefined
+                                            : 'match_folder_id'
+                                    }
+                                    value={folderValue}
+                                    onValueChange={handleFolderValueChange}
+                                >
+                                    <SelectTrigger
+                                        id="match_folder_id"
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Bez folderu" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value={NO_FOLDER_VALUE}>
+                                            Bez folderu
+                                        </SelectItem>
+                                        {matchFolders.map((folder) => (
+                                            <SelectItem
+                                                key={folder.id}
+                                                value={String(folder.id)}
+                                            >
+                                                {folder.name}
+                                            </SelectItem>
+                                        ))}
+                                        <SelectItem value={NEW_FOLDER_VALUE}>
+                                            + Nowy folder
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+
+                                <InputError message={errors.match_folder_id} />
+                            </div>
+
+                            {isCreatingNewFolder && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="new_match_folder_name">
+                                        Nazwa nowego folderu
+                                    </Label>
+
+                                    <Input
+                                        id="new_match_folder_name"
+                                        name="new_match_folder_name"
+                                        required
+                                        value={newFolderName}
+                                        onChange={(event) =>
+                                            setNewFolderName(event.target.value)
+                                        }
+                                        placeholder="np. Liga wiosenna 2026"
+                                    />
+
+                                    <InputError
+                                        message={errors.new_match_folder_name}
+                                    />
+                                </div>
+                            )}
 
                             {processing && (
                                 <div className="space-y-2">
