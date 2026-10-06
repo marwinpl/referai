@@ -290,19 +290,19 @@ existing "&larr; Panel" link (both stay — this is "next to", not
 
 #### Manual
 
-- [x] 1.4 `GET /analyses` while logged in returns 200 with only that user's rows in `props.analyses.data`
+- [x] 1.4 `GET /analyses` while logged in returns 200 with only that user's rows in `props.analyses.data` — f254765
 
 ### Phase 2: Frontend — history page and entry points
 
 #### Automated
 
-- [x] 2.1 `composer test` passes (full suite)
-- [x] 2.2 `vendor/bin/pint` passes with no diffs on changed files
-- [x] 2.3 `npx tsc --noEmit` reports no new errors
+- [x] 2.1 `composer test` passes (full suite) — f254765
+- [x] 2.2 `vendor/bin/pint` passes with no diffs on changed files — f254765
+- [x] 2.3 `npx tsc --noEmit` reports no new errors — f254765
 
 #### Manual
 
-- [x] 2.4 16+ analyses: list shows 15 newest-first with correct badges/copy, pagination to the 16th works, card click opens show page
-- [x] 2.5 Zero analyses: empty state renders, no error
-- [x] 2.6 Cross-user isolation holds for `/analyses` as well as the show/status/clip/retry routes
-- [x] 2.7 "Historia" link works from `dashboard.tsx`; "Historia analiz" link works from `show.tsx` alongside the existing "Panel" link
+- [x] 2.4 16+ analyses: list shows 15 newest-first with correct badges/copy, pagination to the 16th works, card click opens show page — f254765
+- [x] 2.5 Zero analyses: empty state renders, no error — f254765
+- [x] 2.6 Cross-user isolation holds for `/analyses` as well as the show/status/clip/retry routes — f254765
+- [x] 2.7 "Historia" link works from `dashboard.tsx`; "Historia analiz" link works from `show.tsx` alongside the existing "Panel" link — f254765
