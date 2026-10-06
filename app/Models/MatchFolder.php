@@ -23,7 +23,7 @@ class MatchFolder extends Model
 
     /**
      * The single source of truth for "this folder belongs to this user" —
-     * mirrors Analysis::scopeOwnedBy() (app/Models/Analysis.php:55-58).
+     * mirrors Analysis::scopeOwnedBy().
      */
     public function scopeOwnedBy(Builder $query, User $user): Builder
     {
