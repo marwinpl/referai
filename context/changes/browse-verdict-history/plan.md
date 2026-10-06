@@ -284,25 +284,25 @@ existing "&larr; Panel" link (both stay — this is "next to", not
 
 #### Automated
 
-- [x] 1.1 `composer test` passes (full suite)
-- [x] 1.2 `vendor/bin/pint` passes with no diffs on changed files
-- [x] 1.3 `BrowseVerdictHistoryTest` passes (ownership, ordering, pagination, empty state)
+- [x] 1.1 `composer test` passes (full suite) — 76715de
+- [x] 1.2 `vendor/bin/pint` passes with no diffs on changed files — 76715de
+- [x] 1.3 `BrowseVerdictHistoryTest` passes (ownership, ordering, pagination, empty state) — 76715de
 
 #### Manual
 
-- [ ] 1.4 `GET /analyses` while logged in returns 200 with only that user's rows in `props.analyses.data`
+- [x] 1.4 `GET /analyses` while logged in returns 200 with only that user's rows in `props.analyses.data`
 
 ### Phase 2: Frontend — history page and entry points
 
 #### Automated
 
-- [ ] 2.1 `composer test` passes (full suite)
-- [ ] 2.2 `vendor/bin/pint` passes with no diffs on changed files
-- [ ] 2.3 `npx tsc --noEmit` reports no new errors
+- [x] 2.1 `composer test` passes (full suite)
+- [x] 2.2 `vendor/bin/pint` passes with no diffs on changed files
+- [x] 2.3 `npx tsc --noEmit` reports no new errors
 
 #### Manual
 
-- [ ] 2.4 16+ analyses: list shows 15 newest-first with correct badges/copy, pagination to the 16th works, card click opens show page
-- [ ] 2.5 Zero analyses: empty state renders, no error
-- [ ] 2.6 Cross-user isolation holds for `/analyses` as well as the show/status/clip/retry routes
-- [ ] 2.7 "Historia" link works from `dashboard.tsx`; "Historia analiz" link works from `show.tsx` alongside the existing "Panel" link
+- [x] 2.4 16+ analyses: list shows 15 newest-first with correct badges/copy, pagination to the 16th works, card click opens show page
+- [x] 2.5 Zero analyses: empty state renders, no error
+- [x] 2.6 Cross-user isolation holds for `/analyses` as well as the show/status/clip/retry routes
+- [x] 2.7 "Historia" link works from `dashboard.tsx`; "Historia analiz" link works from `show.tsx` alongside the existing "Panel" link

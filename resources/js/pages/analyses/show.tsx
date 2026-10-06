@@ -4,7 +4,7 @@ import AnalysisController from '@/actions/App/Http/Controllers/AnalysisControlle
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { dashboard } from '@/routes';
-import { clip, status as statusRoute } from '@/routes/analyses';
+import { clip, index, status as statusRoute } from '@/routes/analyses';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 2 * 60 * 1000;
@@ -113,9 +113,14 @@ export default function ShowAnalysis({
             <Head title="Wynik analizy" />
 
             <div className="mx-auto max-w-2xl space-y-6 p-4">
-                <Link href={dashboard()} className="text-sm underline">
-                    &larr; Panel
-                </Link>
+                <div className="flex gap-4">
+                    <Link href={dashboard()} className="text-sm underline">
+                        &larr; Panel
+                    </Link>
+                    <Link href={index()} className="text-sm underline">
+                        Historia analiz
+                    </Link>
+                </div>
 
                 <video
                     data-testid="analysis-video"
