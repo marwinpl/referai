@@ -1,7 +1,8 @@
 ---
 change_id: group-clips-by-match
 title: Group clips into match folders
-status: impl_reviewed
+status: archived
+archived_at: 2026-10-06T20:53:44Z
 created: 2026-10-06
 updated: 2026-10-06
 ---

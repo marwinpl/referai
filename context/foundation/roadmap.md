@@ -47,7 +47,7 @@ Amatorscy gracze bez dostępu do oficjalnego sędziego kłócą się o sporne ko
 | F-02 | gemini-client-billing-gate | (foundation) klient Gemini + płatny billing (Tier 1) podłączone | — | FR-003, NFR (prywatność klipu) | done |
 | S-01 | upload-clip-get-verdict | wgrać klip i w tej samej sesji dostać werdykt z uzasadnieniem | F-01, F-02 | US-01, FR-001, FR-002, FR-003 | done |
 | S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | done |
-| S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | in-progress |
+| S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | done |
 | S-04 | manage-match-folders | zmienić nazwę lub usunąć folder meczu | S-03 | US-02, FR-007, FR-008 | proposed |
 
 ## Baseline
@@ -127,7 +127,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Rozszerza flow uploadu zbudowany w S-01 (dodaje wybór folderu) — sekwencjonowanie tego zaraz po S-01, a nie głęboko w backlogu, oszczędza ponowne otwieranie tego samego flow dwa razy.
-- **Status:** in-progress — implementacja rozpoczęta 2026-10-06 przy `/10x-implement` → `context/changes/group-clips-by-match/plan.md`.
+- **Status:** done
 
 ### S-04: Gracz zarządza folderami meczów
 
@@ -170,3 +170,4 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 
 - **S-01: user can upload a short clip of a disputed action and, within the same session, see a verdict (contact foul / no foul) with a text justification citing the relevant rule.** — Archived 2026-10-04 → `context/archive/2026-09-23-upload-clip-get-verdict/`. Lesson: —.
 - **S-02: przeglądać płaską historię swoich analiz** — Archived 2026-10-06 → `context/archive/2026-10-05-browse-verdict-history/`. Lesson: —.
+- **S-03: user can pick or create a match folder while uploading a clip, and see clips from the same match grouped together.** — Archived 2026-10-06 → `context/archive/2026-10-06-group-clips-by-match/`. Lesson: —.
