@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-09-28
+> Last updated: 2026-10-05
 
 ## 1. Strategy
 
@@ -71,8 +71,8 @@ orchestrator updates Status as artifacts appear on disk.
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|---|---|---|---|---|---|
-| 1 | Guardrail & ownership regression lock | Zablokować dwa strachy nazwane wprost w wywiadzie (werdykt bez uzasadnienia, cudzy klip) deterministycznymi testami backendu | #1, #2 | unit + integration | change opened | `context/changes/testing-guardrail-ownership-lock/` |
-| 2 | Upload→verdict flow smoke test | Dodać pierwszy automatyczny, przeglądarkowy check core flow'u, dziś chroniony wyłącznie ręcznym QA | #3 | e2e | not started | — |
+| 1 | Guardrail & ownership regression lock | Zablokować dwa strachy nazwane wprost w wywiadzie (werdykt bez uzasadnienia, cudzy klip) deterministycznymi testami backendu | #1, #2 | unit + integration | complete | `context/archive/2026-09-28-testing-guardrail-ownership-lock/` |
+| 2 | Upload→verdict flow smoke test | Dodać pierwszy automatyczny, przeglądarkowy check core flow'u, dziś chroniony wyłącznie ręcznym QA | #3 | e2e | complete | `context/archive/2026-09-29-upload-verdict-flow-smoke-test/` |
 | 3 | Input & cost-contract hardening | Domknąć lukę złego pliku i dryfu kosztu/podwójnego dispatchu w kliencie Gemini | #4, #5 | integration + unit | not started | — |
 
 **Status vocabulary** (fixed): `not started` → `change opened` →

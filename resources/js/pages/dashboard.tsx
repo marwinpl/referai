@@ -2,16 +2,19 @@ import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import { dashboard } from '@/routes';
-import { create } from '@/routes/analyses';
+import { create, index } from '@/routes/analyses';
 
 export default function Dashboard() {
     return (
         <>
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div>
+                <div className="flex gap-2">
                     <Button asChild>
                         <Link href={create()}>Wgraj klip</Link>
+                    </Button>
+                    <Button asChild>
+                        <Link href={index()}>Historia</Link>
                     </Button>
                 </div>
                 <div className="grid auto-rows-min gap-4 md:grid-cols-3">

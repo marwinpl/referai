@@ -84,6 +84,26 @@ class AnalysisController extends Controller
     }
 
     /**
+     * Render the history list: the authenticated user's own analyses,
+     * newest first, paginated. Ownership is enforced via Analysis::
+     * scopeOwnedBy() (not a per-row Gate call) since there's no single
+     * model to authorize against here — see that scope's docblock for how
+     * it stays in sync with AnalysisPolicy::view().
+     */
+    public function index(Request $request): Response
+    {
+        $analyses = Analysis::query()
+            ->ownedBy($request->user())
+            ->latest()
+            ->paginate(15)
+            ->through(fn (Analysis $analysis) => $this->serializeListItem($analysis));
+
+        return Inertia::render('analyses/index', [
+            'analyses' => $analyses,
+        ]);
+    }
+
+    /**
      * Render the analysis result page.
      */
     public function show(Request $request, Analysis $analysis): Response
@@ -160,6 +180,25 @@ class AnalysisController extends Controller
             'cannot_assess_reason' => $analysis->cannot_assess_reason,
             'error_code' => $analysis->error_code,
             'retryable' => $analysis->isRetryable(),
+        ];
+    }
+
+    /**
+     * Narrower than serialize(): a list row doesn't act on
+     * error_code/retryable directly, so they're left out.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeListItem(Analysis $analysis): array
+    {
+        return [
+            'id' => $analysis->id,
+            'status' => $analysis->status,
+            'verdict' => $analysis->verdict,
+            'reasoning' => $analysis->reasoning,
+            'law_reference' => $analysis->law_reference,
+            'cannot_assess_reason' => $analysis->cannot_assess_reason,
+            'created_at' => $analysis->created_at->toISOString(),
         ];
     }
 }

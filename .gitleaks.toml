@@ -1,0 +1,18 @@
+title = "refer-ai gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated content-hash manifests, not secrets"
+
+# .claude/.10x-cli-manifest.json stores SHA-256 content hashes (64 hex
+# chars) of every 10xDevs CLI skill file, keyed by filename. Their high
+# entropy occasionally trips the default ruleset's generic-api-key rule
+# (e.g. `"references/mocking-external-apis.md": "9556f4e8...b2cb"`), even
+# though the value is a digest, not a credential. The file is regenerated
+# by the 10xDevs CLI toolkit sync, not hand-authored, so allowlist the
+# whole path rather than chasing individual false positives per sync.
+paths = [
+  '''\.claude/\.10x-cli-manifest\.json$''',
+]
