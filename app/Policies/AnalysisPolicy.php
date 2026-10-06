@@ -12,6 +12,10 @@ use App\Models\User;
  * abort_unless(..., 404) rather than calling authorize() — Laravel's default
  * AuthorizationException maps to 403, and the product decision is that a
  * stranger's analysis 404s instead, so as not to reveal it exists (E15).
+ *
+ * AnalysisController::index() expresses the same rule for a list (no
+ * single model to Gate against) via Analysis::scopeOwnedBy() — keep that
+ * scope in sync with view() below if this rule ever grows a second clause.
  */
 class AnalysisPolicy
 {

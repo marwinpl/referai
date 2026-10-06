@@ -5,18 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { dashboard } from '@/routes';
 import { clip, index, status as statusRoute } from '@/routes/analyses';
+import type { AnalysisStatus, Verdict } from '@/types';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 2 * 60 * 1000;
-
-type AnalysisStatus =
-    | 'pending'
-    | 'processing'
-    | 'succeeded'
-    | 'failed'
-    | 'cannot_assess';
-
-type Verdict = 'foul' | 'no_foul' | null;
 
 type AnalysisData = {
     id: number;

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -42,6 +43,18 @@ class Analysis extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The single source of truth for "this analysis belongs to this user" —
+     * used by any query that needs to scope a list to one user's own rows
+     * (e.g. AnalysisController::index()). Expresses the same rule as
+     * AnalysisPolicy::view(), which gates single-model routes instead; keep
+     * the two in sync if that rule ever grows a second clause.
+     */
+    public function scopeOwnedBy(Builder $query, User $user): Builder
+    {
+        return $query->where('user_id', $user->id);
     }
 
     /**

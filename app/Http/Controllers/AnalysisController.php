@@ -85,14 +85,15 @@ class AnalysisController extends Controller
 
     /**
      * Render the history list: the authenticated user's own analyses,
-     * newest first, paginated. Ownership is enforced as a query scope
-     * (not a per-row Gate call) since there's no single model to
-     * authorize against here.
+     * newest first, paginated. Ownership is enforced via Analysis::
+     * scopeOwnedBy() (not a per-row Gate call) since there's no single
+     * model to authorize against here — see that scope's docblock for how
+     * it stays in sync with AnalysisPolicy::view().
      */
     public function index(Request $request): Response
     {
         $analyses = Analysis::query()
-            ->where('user_id', $request->user()->id)
+            ->ownedBy($request->user())
             ->latest()
             ->paginate(15)
             ->through(fn (Analysis $analysis) => $this->serializeListItem($analysis));

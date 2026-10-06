@@ -7,15 +7,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { create, index, show } from '@/routes/analyses';
-
-type AnalysisStatus =
-    | 'pending'
-    | 'processing'
-    | 'succeeded'
-    | 'failed'
-    | 'cannot_assess';
-
-type Verdict = 'foul' | 'no_foul' | null;
+import type { AnalysisStatus, Verdict } from '@/types';
 
 type AnalysisListItem = {
     id: number;
@@ -161,6 +153,12 @@ export default function AnalysesIndex({
                             ))}
                         </div>
 
+                        {/* dangerouslySetInnerHTML below is safe: `link.label`
+                            comes only from Laravel's own paginator (a page
+                            number, or its fixed "&laquo; Previous"/"Next
+                            &raquo;" strings) — never request-derived text.
+                            Re-check this if `links` ever starts carrying
+                            anything request-driven. */}
                         <nav className="flex flex-wrap items-center gap-1">
                             {analyses.links.map((link, linkIndex) =>
                                 link.url === null ? (
