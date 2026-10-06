@@ -431,30 +431,30 @@ newly uploaded clip with no folder chosen).
 
 #### Automated
 
-- [x] 1.1 `composer test` passes, including new tests below
-- [x] 1.2 Foreign `match_folder_id` is rejected (422), not silently accepted
-- [x] 1.3 New folder name creates exactly one `match_folders` row and attaches the analysis
-- [x] 1.4 Matching name (same and different casing) reuses the existing folder, no second row
-- [x] 1.5 No folder chosen leaves `match_folder_id` null, unchanged from today
-- [x] 1.6 `vendor/bin/pint` reports no changes needed on touched files
+- [x] 1.1 `composer test` passes, including new tests below — 8bf9676
+- [x] 1.2 Foreign `match_folder_id` is rejected (422), not silently accepted — 8bf9676
+- [x] 1.3 New folder name creates exactly one `match_folders` row and attaches the analysis — 8bf9676
+- [x] 1.4 Matching name (same and different casing) reuses the existing folder, no second row — 8bf9676
+- [x] 1.5 No folder chosen leaves `match_folder_id` null, unchanged from today — 8bf9676
+- [x] 1.6 `vendor/bin/pint` reports no changes needed on touched files — 8bf9676
 
 #### Manual
 
-- [x] 1.7 Uploading a clip with no folder chosen still works exactly as before
+- [x] 1.7 Uploading a clip with no folder chosen still works exactly as before — 8bf9676
 
 ### Phase 2: Backend — grouped history endpoint
 
 #### Automated
 
-- [ ] 2.1 `composer test` passes, including the rewritten `BrowseVerdictHistoryTest.php`
-- [ ] 2.2 A stranger's analyses and folders never appear in any group
-- [ ] 2.3 Group ordering follows most-recent-activity, not folder age
-- [ ] 2.4 The "Bez folderu" group appears and orders purely by its own newest clip
-- [ ] 2.5 `vendor/bin/pint` reports no changes needed on touched files
+- [x] 2.1 `composer test` passes, including the rewritten `BrowseVerdictHistoryTest.php`
+- [x] 2.2 A stranger's analyses and folders never appear in any group
+- [x] 2.3 Group ordering follows most-recent-activity, not folder age
+- [x] 2.4 The "Bez folderu" group appears and orders purely by its own newest clip
+- [x] 2.5 `vendor/bin/pint` reports no changes needed on touched files
 
 #### Manual
 
-- [ ] 2.6 Visiting `/analyses` with mixed foldered/unfoldered clips shows the expected grouping and order
+- [x] 2.6 Visiting `/analyses` with mixed foldered/unfoldered clips shows the expected grouping and order
 
 ### Phase 3: Frontend — folder picker & grouped history UI
 
