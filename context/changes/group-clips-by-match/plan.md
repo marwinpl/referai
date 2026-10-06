@@ -460,12 +460,12 @@ newly uploaded clip with no folder chosen).
 
 #### Automated
 
-- [x] 3.1 `composer test` passes (Inertia component assertions resolve against the now-existing `.tsx` files)
-- [x] 3.2 Type-check completes with no errors in the two touched files
+- [x] 3.1 `composer test` passes (Inertia component assertions resolve against the now-existing `.tsx` files) — 9ab2f72
+- [x] 3.2 Type-check completes with no errors in the two touched files — 9ab2f72
 
 #### Manual
 
-- [x] 3.3 Creating a new folder via "+ Nowy folder" works end to end and the clip appears under it
-- [x] 3.4 Selecting an existing folder from the dropdown adds the clip to that folder's group
-- [x] 3.5 The history page shows collapsible sections per folder plus "Bez folderu", with no page-number links
-- [x] 3.6 A second test account's folders and clips never appear
+- [x] 3.3 Creating a new folder via "+ Nowy folder" works end to end and the clip appears under it — 9ab2f72
+- [x] 3.4 Selecting an existing folder from the dropdown adds the clip to that folder's group — 9ab2f72
+- [x] 3.5 The history page shows collapsible sections per folder plus "Bez folderu", with no page-number links — 9ab2f72
+- [x] 3.6 A second test account's folders and clips never appear — 9ab2f72
