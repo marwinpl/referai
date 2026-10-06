@@ -3,7 +3,7 @@ project: "ReferAI"
 version: 1
 status: active
 created: 2026-09-23
-updated: 2026-10-05
+updated: 2026-10-06
 prd_version: 2
 main_goal: quality
 top_blocker: time
@@ -46,7 +46,7 @@ Amatorscy gracze bez dostępu do oficjalnego sędziego kłócą się o sporne ko
 | F-01 | private-clip-storage | (foundation) prywatny dysk na klipy skonfigurowany na wolumenie Railway | — | NFR (prywatność klipu) | done |
 | F-02 | gemini-client-billing-gate | (foundation) klient Gemini + płatny billing (Tier 1) podłączone | — | FR-003, NFR (prywatność klipu) | done |
 | S-01 | upload-clip-get-verdict | wgrać klip i w tej samej sesji dostać werdykt z uzasadnieniem | F-01, F-02 | US-01, FR-001, FR-002, FR-003 | done |
-| S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | planning |
+| S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | in-progress |
 | S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | ready |
 | S-04 | manage-match-folders | zmienić nazwę lub usunąć folder meczu | S-03 | US-02, FR-007, FR-008 | proposed |
 
@@ -115,7 +115,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Niskie — to czysty widok odczytu nad danymi, które S-01 już tworzy; jedyna realna decyzja (paginacja — PRD tego nie precyzuje) jest wystarczająco mała dla `/10x-plan`.
-- **Status:** planning — plan zapisany w `context/changes/browse-verdict-history/plan.md` (2026-10-05).
+- **Status:** in-progress — implementacja w toku, `context/changes/browse-verdict-history/plan.md` (od 2026-10-06).
 
 ### S-03: Gracz grupuje klipy z jednego meczu w folder
 

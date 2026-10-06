@@ -284,9 +284,9 @@ existing "&larr; Panel" link (both stay — this is "next to", not
 
 #### Automated
 
-- [ ] 1.1 `composer test` passes (full suite)
-- [ ] 1.2 `vendor/bin/pint` passes with no diffs on changed files
-- [ ] 1.3 `BrowseVerdictHistoryTest` passes (ownership, ordering, pagination, empty state)
+- [x] 1.1 `composer test` passes (full suite)
+- [x] 1.2 `vendor/bin/pint` passes with no diffs on changed files
+- [x] 1.3 `BrowseVerdictHistoryTest` passes (ownership, ordering, pagination, empty state)
 
 #### Manual
 
