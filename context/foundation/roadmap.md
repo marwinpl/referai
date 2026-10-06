@@ -47,7 +47,7 @@ Amatorscy gracze bez dostępu do oficjalnego sędziego kłócą się o sporne ko
 | F-02 | gemini-client-billing-gate | (foundation) klient Gemini + płatny billing (Tier 1) podłączone | — | FR-003, NFR (prywatność klipu) | done |
 | S-01 | upload-clip-get-verdict | wgrać klip i w tej samej sesji dostać werdykt z uzasadnieniem | F-01, F-02 | US-01, FR-001, FR-002, FR-003 | done |
 | S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | done |
-| S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | ready |
+| S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | in-progress |
 | S-04 | manage-match-folders | zmienić nazwę lub usunąć folder meczu | S-03 | US-02, FR-007, FR-008 | proposed |
 
 ## Baseline
@@ -127,7 +127,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Rozszerza flow uploadu zbudowany w S-01 (dodaje wybór folderu) — sekwencjonowanie tego zaraz po S-01, a nie głęboko w backlogu, oszczędza ponowne otwieranie tego samego flow dwa razy.
-- **Status:** ready — S-01 (jedyny prerequisite) ma status `done`.
+- **Status:** in-progress — implementacja rozpoczęta 2026-10-06 przy `/10x-implement` → `context/changes/group-clips-by-match/plan.md`.
 
 ### S-04: Gracz zarządza folderami meczów
 

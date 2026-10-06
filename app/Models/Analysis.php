@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'status', 'path', 'mime', 'size', 'sha256'])]
+#[Fillable(['user_id', 'match_folder_id', 'status', 'path', 'mime', 'size', 'sha256'])]
 class Analysis extends Model
 {
     public const STATUS_PENDING = 'pending';
@@ -43,6 +43,11 @@ class Analysis extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function matchFolder(): BelongsTo
+    {
+        return $this->belongsTo(MatchFolder::class);
     }
 
     /**

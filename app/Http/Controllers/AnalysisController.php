@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAnalysisRequest;
 use App\Jobs\AnalyzeClip;
 use App\Models\Analysis;
+use App\Models\MatchFolder;
 use App\Support\ClipDiskUsage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,12 +21,14 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class AnalysisController extends Controller
 {
     /**
-     * Render the upload form. No props needed — the form doesn't need
-     * server data.
+     * Render the upload form. Passes the requesting user's own folders so
+     * the picker (Phase 3) has something to render.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('analyses/create');
+        return Inertia::render('analyses/create', [
+            'matchFolders' => MatchFolder::query()->ownedBy($request->user())->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
@@ -55,6 +58,8 @@ class AnalysisController extends Controller
             ]);
         }
 
+        $matchFolderId = $this->resolveMatchFolderId($request);
+
         // Row created BEFORE the file is written (not after) so
         // clips:sweep-orphans — which deletes any file on the `clips` disk
         // with no matching Analysis.path — can never observe this file
@@ -65,6 +70,7 @@ class AnalysisController extends Controller
 
         $analysis = Analysis::create([
             'user_id' => $request->user()->id,
+            'match_folder_id' => $matchFolderId,
             'status' => Analysis::STATUS_PENDING,
             'path' => $path,
             'mime' => $file->getMimeType(),
@@ -164,6 +170,37 @@ class AnalysisController extends Controller
         AnalyzeClip::dispatch($analysis->id);
 
         return to_route('analyses.show', $analysis);
+    }
+
+    /**
+     * New-name lookup-or-create takes precedence over an existing-id
+     * selection — the frontend only ever sends one, per the Radix
+     * Select/Input name split Phase 3 builds. The case-insensitive lookup
+     * is not wrapped in a transaction or backed by a case-folded unique
+     * index: an exact-duplicate-name race is an accepted gap, not solved
+     * here.
+     */
+    private function resolveMatchFolderId(StoreAnalysisRequest $request): ?int
+    {
+        $newName = $request->validated('new_match_folder_name');
+
+        if ($newName !== null) {
+            $folder = MatchFolder::query()
+                ->ownedBy($request->user())
+                ->whereRaw('LOWER(name) = ?', [Str::lower($newName)])
+                ->first();
+
+            if (! $folder) {
+                $folder = MatchFolder::create([
+                    'user_id' => $request->user()->id,
+                    'name' => $newName,
+                ]);
+            }
+
+            return $folder->id;
+        }
+
+        return $request->validated('match_folder_id');
     }
 
     /**
