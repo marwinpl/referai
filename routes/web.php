@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\MatchFolderController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -19,6 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('analyses/{analysis}/status', [AnalysisController::class, 'status'])->name('analyses.status');
     Route::get('analyses/{analysis}/clip', [AnalysisController::class, 'clip'])->name('analyses.clip');
     Route::post('analyses/{analysis}/retry', [AnalysisController::class, 'retry'])->middleware('throttle:analyses-upload')->name('analyses.retry');
+
+    Route::patch('match-folders/{matchFolder}', [MatchFolderController::class, 'update'])->name('match-folders.update');
+    Route::delete('match-folders/{matchFolder}', [MatchFolderController::class, 'destroy'])->name('match-folders.destroy');
 });
 
 Route::middleware('guest')->group(function () {
