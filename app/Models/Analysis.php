@@ -26,6 +26,10 @@ class Analysis extends Model
 
     public const ERROR_DAILY_CAP_EXCEEDED = 'daily_cap_exceeded';
 
+    public const ERROR_GEMINI_UNAVAILABLE = 'gemini_unavailable';
+
+    public const ERROR_GEMINI_INVALID_RESPONSE = 'gemini_invalid_response';
+
     /**
      * Get the attributes that should be cast.
      *

@@ -66,10 +66,10 @@ class AnalyzeClip implements ShouldQueue
             $this->applyResult($analysis, $result);
         } catch (GeminiUnavailableException $e) {
             Log::warning('Gemini unavailable while analyzing clip.', ['error' => $e->getMessage()]);
-            $this->recordFailure($analysis, 'gemini_unavailable');
+            $this->recordFailure($analysis, Analysis::ERROR_GEMINI_UNAVAILABLE);
         } catch (GeminiInvalidResponseException $e) {
             Log::warning('Gemini returned an invalid response while analyzing clip.', ['error' => $e->getMessage()]);
-            $this->recordFailure($analysis, 'gemini_invalid_response');
+            $this->recordFailure($analysis, Analysis::ERROR_GEMINI_INVALID_RESPONSE);
         }
     }
 

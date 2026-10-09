@@ -17,9 +17,9 @@ use JsonException;
 class GeminiClient
 {
     /**
-     * Encodes prompt_version=foul_v1 for Phase 3 to record on every verdict.
+     * Encodes prompt_version=foul_v2 for Phase 3 to record on every verdict.
      */
-    public const PROMPT_VERSION = 'foul_v1';
+    public const PROMPT_VERSION = 'foul_v2';
 
     private const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -327,6 +327,18 @@ class GeminiClient
             throw new GeminiInvalidResponseException('Gemini returned a verdict without reasoning.');
         }
 
+        $isCommittedVerdict = in_array($status, [
+            GeminiVerdictResult::STATUS_FOUL,
+            GeminiVerdictResult::STATUS_NO_FOUL,
+        ], true);
+
+        // Guardrail: never return a foul/no_foul verdict without a
+        // confidence value — same "never show an unreliable verdict"
+        // principle as the reasoning check above.
+        if ($isCommittedVerdict && ! is_numeric($decoded['confidence'] ?? null)) {
+            throw new GeminiInvalidResponseException('Gemini returned a foul/no_foul verdict without a confidence value.');
+        }
+
         $cannotAssessReason = $decoded['cannot_assess_reason'] ?? null;
 
         if (! in_array($cannotAssessReason, GeminiVerdictResult::CANNOT_ASSESS_REASONS, true)) {
@@ -391,7 +403,7 @@ class GeminiClient
 
     private function prompt(): string
     {
-        return $this->promptText ??= (string) file_get_contents(resource_path('prompts/foul_v1.md'));
+        return $this->promptText ??= (string) file_get_contents(resource_path('prompts/foul_v2.md'));
     }
 
     /**
@@ -424,6 +436,8 @@ class GeminiClient
                 'confidence' => [
                     'type' => 'NUMBER',
                     'nullable' => true,
+                    'minimum' => '0',
+                    'maximum' => '1',
                 ],
                 'cannot_assess_reason' => [
                     'type' => 'STRING',

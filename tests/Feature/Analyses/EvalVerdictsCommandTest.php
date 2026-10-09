@@ -140,6 +140,7 @@ class EvalVerdictsCommandTest extends TestCase
                             ['text' => json_encode([
                                 'status' => $status,
                                 'reasoning' => 'Deterministyczna odpowiedź testowa dla oceny kosztowej.',
+                                'confidence' => 0.8,
                             ])],
                         ],
                     ],

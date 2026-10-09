@@ -160,6 +160,105 @@ class GeminiClientTest extends TestCase
     }
 
     /**
+     * A foul/no_foul response missing `confidence` never becomes a
+     * verdict — mirrors test_response_missing_reasoning_throws_invalid_response_exception.
+     */
+    public function test_response_missing_confidence_throws_invalid_response_exception(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'finishReason' => 'STOP',
+                        'content' => [
+                            'parts' => [
+                                ['text' => json_encode([
+                                    'status' => 'foul',
+                                    'reasoning' => 'Kontakt nogą po piłce, wysokie ryzyko dla przeciwnika.',
+                                    'law_reference' => 'art. 12 §3',
+                                ])],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $client = new GeminiClient;
+
+        $this->expectException(GeminiInvalidResponseException::class);
+        $client->analyze($this->clipPath, 'video/mp4');
+    }
+
+    /**
+     * A low-confidence foul/no_foul response still parses into a normal
+     * verdict, not cannot_assess — confidence expresses uncertainty, it
+     * doesn't trigger a cannot_assess fallback.
+     */
+    public function test_low_confidence_response_still_parses_into_a_verdict(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'finishReason' => 'STOP',
+                        'content' => [
+                            'parts' => [
+                                ['text' => json_encode([
+                                    'status' => 'foul',
+                                    'reasoning' => 'Kontakt nogą po piłce, niska pewność co do zamiaru.',
+                                    'law_reference' => 'art. 12 §1',
+                                    'confidence' => 0.3,
+                                ])],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $client = new GeminiClient;
+        $result = $client->analyze($this->clipPath, 'video/mp4');
+
+        $this->assertSame(GeminiVerdictResult::STATUS_FOUL, $result->status);
+        $this->assertSame(0.3, $result->confidence);
+        $this->assertNull($result->cannotAssessReason);
+    }
+
+    /**
+     * An unrecognized `cannot_assess_reason` string (now that the model
+     * can't choose `unclear` directly via the schema enum) still falls
+     * back to the internal CANNOT_ASSESS_UNCLEAR value.
+     */
+    public function test_unrecognized_cannot_assess_reason_falls_back_to_unclear(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'finishReason' => 'STOP',
+                        'content' => [
+                            'parts' => [
+                                ['text' => json_encode([
+                                    'status' => 'cannot_assess',
+                                    'reasoning' => 'Sytuacja niejasna.',
+                                    'cannot_assess_reason' => 'unclear',
+                                ])],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $client = new GeminiClient;
+        $result = $client->analyze($this->clipPath, 'video/mp4');
+
+        $this->assertSame(GeminiVerdictResult::STATUS_CANNOT_ASSESS, $result->status);
+        $this->assertSame(GeminiVerdictResult::CANNOT_ASSESS_UNCLEAR, $result->cannotAssessReason);
+    }
+
+    /**
      * A well-formed no_foul verdict with reasoning parses cleanly, as a
      * sanity check alongside the failure-path scenarios above.
      */

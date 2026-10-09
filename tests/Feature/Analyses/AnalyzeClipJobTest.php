@@ -114,7 +114,7 @@ class AnalyzeClipJobTest extends TestCase
         $analysis->refresh();
 
         $this->assertSame(Analysis::STATUS_FAILED, $analysis->status);
-        $this->assertSame('gemini_unavailable', $analysis->error_code);
+        $this->assertSame(Analysis::ERROR_GEMINI_UNAVAILABLE, $analysis->error_code);
         $this->assertFalse($analysis->isRetryable());
     }
 
@@ -130,6 +130,7 @@ class AnalyzeClipJobTest extends TestCase
                         'content' => ['parts' => [['text' => json_encode([
                             'status' => 'no_foul',
                             'reasoning' => 'Brak kontaktu, gra ciągła.',
+                            'confidence' => 0.7,
                         ])]]],
                     ],
                 ],
@@ -169,6 +170,7 @@ class AnalyzeClipJobTest extends TestCase
                         'content' => ['parts' => [['text' => json_encode([
                             'status' => 'no_foul',
                             'reasoning' => 'Brak kontaktu, gra ciągła.',
+                            'confidence' => 0.7,
                         ])]]],
                     ],
                 ],
