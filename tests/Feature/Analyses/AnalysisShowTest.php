@@ -90,7 +90,8 @@ class AnalysisShowTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('analyses/show')
                 ->where('analysis.status', Analysis::STATUS_SUCCEEDED)
-                ->where('analysis.reasoning', fn ($reasoning) => is_string($reasoning) && $reasoning !== ''),
+                ->where('analysis.reasoning', fn ($reasoning) => is_string($reasoning) && $reasoning !== '')
+                ->where('analysis.confidence', fn ($confidence) => $confidence !== null),
             );
 
         $statusResponse = $this->actingAs($user)
@@ -99,6 +100,7 @@ class AnalysisShowTest extends TestCase
         $statusResponse->assertOk();
         $this->assertIsString($statusResponse->json('reasoning'));
         $this->assertNotSame('', $statusResponse->json('reasoning'));
+        $this->assertNotNull($statusResponse->json('confidence'));
     }
 
     public function test_show_and_status_expose_non_empty_reasoning_for_a_cannot_assess_verdict(): void

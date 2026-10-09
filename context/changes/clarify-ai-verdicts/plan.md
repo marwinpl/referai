@@ -603,26 +603,26 @@ What We're NOT Doing).
 
 #### Automated
 
-- [x] 1.1 Test: foul/no_foul response missing confidence throws GeminiInvalidResponseException
-- [x] 1.2 Test: low-confidence foul/no_foul response still parses as a verdict, not cannot_assess
-- [x] 1.3 Test: unrecognized/system-detected cannot_assess_reason still falls back to CANNOT_ASSESS_UNCLEAR
-- [x] 1.4 Existing GeminiClientTest suite passes unmodified
-- [x] 1.5 Hourly/daily cap test fixtures updated with a confidence value
-- [x] 1.6 gemini_unavailable test asserts against Analysis::ERROR_GEMINI_UNAVAILABLE
-- [x] 1.7 RetryAnalysisTest non-retryable test asserts against Analysis::ERROR_GEMINI_INVALID_RESPONSE
-- [x] 1.8 vendor/bin/pint clean on touched files
+- [x] 1.1 Test: foul/no_foul response missing confidence throws GeminiInvalidResponseException — 7dafdd6
+- [x] 1.2 Test: low-confidence foul/no_foul response still parses as a verdict, not cannot_assess — 7dafdd6
+- [x] 1.3 Test: unrecognized/system-detected cannot_assess_reason still falls back to CANNOT_ASSESS_UNCLEAR — 7dafdd6
+- [x] 1.4 Existing GeminiClientTest suite passes unmodified — 7dafdd6
+- [x] 1.5 Hourly/daily cap test fixtures updated with a confidence value — 7dafdd6
+- [x] 1.6 gemini_unavailable test asserts against Analysis::ERROR_GEMINI_UNAVAILABLE — 7dafdd6
+- [x] 1.7 RetryAnalysisTest non-retryable test asserts against Analysis::ERROR_GEMINI_INVALID_RESPONSE — 7dafdd6
+- [x] 1.8 vendor/bin/pint clean on touched files — 7dafdd6
 
 #### Manual
 
-- [x] 1.9 foul_v2.md reviewed end-to-end: narrow scope, no refusal-for-uncertainty instruction
+- [x] 1.9 foul_v2.md reviewed end-to-end: narrow scope, no refusal-for-uncertainty instruction — 7dafdd6
 
 ### Phase 2: API Surface
 
 #### Automated
 
-- [ ] 2.1 AnalysisShowTest asserts confidence present in Inertia props and JSON status response
-- [ ] 2.2 BrowseVerdictHistoryTest asserts confidence present in a list item
-- [ ] 2.3 vendor/bin/pint clean on touched files
+- [x] 2.1 AnalysisShowTest asserts confidence present in Inertia props and JSON status response
+- [x] 2.2 BrowseVerdictHistoryTest asserts confidence present in a list item
+- [x] 2.3 vendor/bin/pint clean on touched files
 
 ### Phase 3: Frontend
 

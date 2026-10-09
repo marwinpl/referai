@@ -161,6 +161,39 @@ class BrowseVerdictHistoryTest extends TestCase
             );
     }
 
+    /**
+     * `confidence` is outside Analysis's #[Fillable(...)] list, so a
+     * succeeded row carrying one has to be built via forceCreate() rather
+     * than makeAnalysis() (which only produces STATUS_PENDING rows with no
+     * verdict) — same forceCreate() pattern AnalysisShowTest uses for the
+     * same reason.
+     */
+    public function test_list_item_includes_confidence_for_a_succeeded_analysis(): void
+    {
+        $user = User::factory()->create();
+
+        $analysis = Analysis::forceCreate([
+            'user_id' => $user->id,
+            'status' => Analysis::STATUS_SUCCEEDED,
+            'verdict' => 'foul',
+            'reasoning' => 'Kontakt nogą po piłce, wysokie ryzyko dla przeciwnika.',
+            'confidence' => 0.91,
+            'path' => $user->id.'/succeeded-clip.mp4',
+            'mime' => 'video/mp4',
+            'size' => 1024,
+            'sha256' => hash('sha256', 'succeeded-clip'),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('analyses.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('analyses/index', false)
+                ->has('groups', 1)
+                ->where('groups.0.analyses.0.id', $analysis->id)
+                ->where('groups.0.analyses.0.confidence', fn ($confidence) => $confidence !== null),
+            );
+    }
+
     private function makeAnalysis(
         User $user,
         string $seed,

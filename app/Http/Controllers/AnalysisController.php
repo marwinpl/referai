@@ -235,6 +235,7 @@ class AnalysisController extends Controller
             'verdict' => $analysis->verdict,
             'reasoning' => $analysis->reasoning,
             'law_reference' => $analysis->law_reference,
+            'confidence' => $analysis->confidence,
             'cannot_assess_reason' => $analysis->cannot_assess_reason,
             'error_code' => $analysis->error_code,
             'retryable' => $analysis->isRetryable(),
@@ -255,6 +256,7 @@ class AnalysisController extends Controller
             'verdict' => $analysis->verdict,
             'reasoning' => $analysis->reasoning,
             'law_reference' => $analysis->law_reference,
+            'confidence' => $analysis->confidence,
             'cannot_assess_reason' => $analysis->cannot_assess_reason,
             'created_at' => $analysis->created_at->toISOString(),
         ];
