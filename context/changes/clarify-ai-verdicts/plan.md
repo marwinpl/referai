@@ -620,23 +620,23 @@ What We're NOT Doing).
 
 #### Automated
 
-- [x] 2.1 AnalysisShowTest asserts confidence present in Inertia props and JSON status response
-- [x] 2.2 BrowseVerdictHistoryTest asserts confidence present in a list item
-- [x] 2.3 vendor/bin/pint clean on touched files
+- [x] 2.1 AnalysisShowTest asserts confidence present in Inertia props and JSON status response — 588f231
+- [x] 2.2 BrowseVerdictHistoryTest asserts confidence present in a list item — 588f231
+- [x] 2.3 vendor/bin/pint clean on touched files — 588f231
 
 ### Phase 3: Frontend
 
 #### Automated
 
-- [ ] 3.1 composer test passes (Dusk included)
-- [ ] 3.2 npm run check passes on touched files
-- [ ] 3.3 npm run types:check compiles with no new errors
+- [x] 3.1 composer test passes (Dusk included)
+- [x] 3.2 npm run check passes on touched files
+- [x] 3.3 npm run types:check compiles with no new errors
 
 #### Manual
 
-- [ ] 3.4 Each of the three cannot_assess reasons shows its own specific sentence
-- [ ] 3.5 Confidence percentage renders correctly; low-confidence badge appears only below 50%
-- [ ] 3.6 gemini_unavailable and gemini_invalid_response read distinctly from each other and from rate-limit/interrupted
+- [x] 3.4 Each of the three cannot_assess reasons shows its own specific sentence
+- [x] 3.5 Confidence percentage renders correctly; low-confidence badge appears only below 50%
+- [x] 3.6 gemini_unavailable and gemini_invalid_response read distinctly from each other and from rate-limit/interrupted
 
 ### Phase 4: Real-World Verification
 

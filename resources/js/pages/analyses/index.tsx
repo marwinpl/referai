@@ -7,6 +7,12 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import {
+    cannotAssessMessage,
+    failureMessage,
+    formatConfidencePercent,
+    isLowConfidence,
+} from '@/lib/analysis-copy';
 import { create, index, show } from '@/routes/analyses';
 import type { AnalysisStatus, Verdict } from '@/types';
 
@@ -18,6 +24,7 @@ type AnalysisListItem = {
     law_reference: string | null;
     cannot_assess_reason: string | null;
     created_at: string;
+    confidence: string | null;
 };
 
 type AnalysisGroup = {
@@ -45,9 +52,9 @@ const STATUS_BADGE_VARIANT: Record<
     cannot_assess: 'outline',
 };
 
-// Same verdict/outcome copy show.tsx uses per status (error_code isn't part
-// of the list serialization, so `failed` falls back to the same generic
-// message show.tsx's failureMessage() defaults to).
+// Same verdict/outcome copy show.tsx uses per status, via the shared
+// `@/lib/analysis-copy` helpers (error_code isn't part of the list
+// serialization, so `failed` always reports its generic default message).
 function outcomeCopy(analysis: AnalysisListItem): string {
     switch (analysis.status) {
         case 'pending':
@@ -57,12 +64,9 @@ function outcomeCopy(analysis: AnalysisListItem): string {
         case 'succeeded':
             return analysis.verdict === 'foul' ? 'Faul' : 'Brak faulu';
         case 'cannot_assess':
-            return (
-                analysis.cannot_assess_reason ??
-                'Nie udało się ocenić tego klipu.'
-            );
+            return cannotAssessMessage(analysis.cannot_assess_reason);
         case 'failed':
-            return 'Wystąpił błąd analizy.';
+            return failureMessage(null);
     }
 }
 
@@ -141,9 +145,35 @@ export default function AnalysesIndex({ groups }: { groups: AnalysisGroup[] }) {
                                                     </div>
                                                 </CardHeader>
                                                 <CardContent className="space-y-1">
-                                                    <p className="text-sm font-medium">
-                                                        {outcomeCopy(analysis)}
-                                                    </p>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <p className="text-sm font-medium">
+                                                            {outcomeCopy(
+                                                                analysis,
+                                                            )}
+                                                        </p>
+                                                        {analysis.status ===
+                                                            'succeeded' &&
+                                                            formatConfidencePercent(
+                                                                analysis.confidence,
+                                                            ) && (
+                                                                <span className="text-sm text-muted-foreground">
+                                                                    Pewność:{' '}
+                                                                    {formatConfidencePercent(
+                                                                        analysis.confidence,
+                                                                    )}
+                                                                </span>
+                                                            )}
+                                                        {analysis.status ===
+                                                            'succeeded' &&
+                                                            isLowConfidence(
+                                                                analysis.confidence,
+                                                            ) && (
+                                                                <Badge variant="outline">
+                                                                    Niska
+                                                                    pewność
+                                                                </Badge>
+                                                            )}
+                                                    </div>
                                                     {analysis.status ===
                                                         'succeeded' &&
                                                         analysis.reasoning && (

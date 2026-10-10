@@ -1,8 +1,15 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AnalysisController from '@/actions/App/Http/Controllers/AnalysisController';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import {
+    cannotAssessMessage,
+    failureMessage,
+    formatConfidencePercent,
+    isLowConfidence,
+} from '@/lib/analysis-copy';
 import { dashboard } from '@/routes';
 import { clip, index, status as statusRoute } from '@/routes/analyses';
 import type { AnalysisStatus, Verdict } from '@/types';
@@ -19,6 +26,7 @@ type AnalysisData = {
     cannot_assess_reason: string | null;
     error_code: string | null;
     retryable: boolean;
+    confidence: string | null;
 };
 
 const TERMINAL_STATUSES: AnalysisStatus[] = [
@@ -29,18 +37,6 @@ const TERMINAL_STATUSES: AnalysisStatus[] = [
 
 function isTerminal(status: AnalysisStatus): boolean {
     return TERMINAL_STATUSES.includes(status);
-}
-
-function failureMessage(errorCode: string | null): string {
-    switch (errorCode) {
-        case 'interrupted':
-            return 'Analiza została przerwana, spróbuj ponownie.';
-        case 'rate_limited':
-        case 'daily_cap_exceeded':
-            return 'Limit analiz wyczerpany, spróbuj ponownie później.';
-        default:
-            return 'Wystąpił błąd analizy.';
-    }
 }
 
 export default function ShowAnalysis({
@@ -143,14 +139,27 @@ export default function ShowAnalysis({
 
                 {analysis.status === 'succeeded' && (
                     <div className="space-y-2 rounded-lg border p-4">
-                        <p
-                            data-testid="analysis-verdict"
-                            className="text-lg font-semibold"
-                        >
-                            {analysis.verdict === 'foul'
-                                ? 'Faul'
-                                : 'Brak faulu'}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p
+                                data-testid="analysis-verdict"
+                                className="text-lg font-semibold"
+                            >
+                                {analysis.verdict === 'foul'
+                                    ? 'Faul'
+                                    : 'Brak faulu'}
+                            </p>
+                            {formatConfidencePercent(analysis.confidence) && (
+                                <span className="text-sm text-muted-foreground">
+                                    Pewność:{' '}
+                                    {formatConfidencePercent(
+                                        analysis.confidence,
+                                    )}
+                                </span>
+                            )}
+                            {isLowConfidence(analysis.confidence) && (
+                                <Badge variant="outline">Niska pewność</Badge>
+                            )}
+                        </div>
                         {analysis.reasoning && (
                             <p className="text-sm">{analysis.reasoning}</p>
                         )}
@@ -168,9 +177,13 @@ export default function ShowAnalysis({
                             Nie można ocenić
                         </p>
                         <p className="text-sm">
-                            {analysis.cannot_assess_reason ??
-                                'Nie udało się ocenić tego klipu.'}
+                            {cannotAssessMessage(analysis.cannot_assess_reason)}
                         </p>
+                        {analysis.reasoning && (
+                            <p className="text-sm text-muted-foreground">
+                                {analysis.reasoning}
+                            </p>
+                        )}
                     </div>
                 )}
 
@@ -183,9 +196,7 @@ export default function ShowAnalysis({
 
                         {analysis.retryable && (
                             <Form
-                                {...AnalysisController.retry.form(
-                                    analysis.id,
-                                )}
+                                {...AnalysisController.retry.form(analysis.id)}
                                 options={{ preserveScroll: true }}
                             >
                                 {({ processing }) => (
