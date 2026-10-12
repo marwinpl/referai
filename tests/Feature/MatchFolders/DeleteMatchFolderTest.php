@@ -44,7 +44,7 @@ class DeleteMatchFolderTest extends TestCase
 
         $this->actingAs($user)
             ->delete(route('match-folders.destroy', $folder))
-            ->assertRedirect(route('analyses.index'));
+            ->assertRedirect(route('dashboard'));
 
         $this->assertModelMissing($folder);
         $this->assertDatabaseHas('analyses', ['id' => $analysis->id]);

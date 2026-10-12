@@ -90,47 +90,6 @@ class AnalysisController extends Controller
     }
 
     /**
-     * Render the history list: the authenticated user's own analyses,
-     * grouped by match folder (plus an "unassigned" group), each group
-     * ordered so the group whose newest clip is most recent appears first.
-     * No pagination cap — matches the PRD's small expected data volume.
-     * Ownership is enforced via Analysis::scopeOwnedBy() (not a per-row
-     * Gate call) since there's no single model to authorize against here —
-     * see that scope's docblock for how it stays in sync with
-     * AnalysisPolicy::view().
-     */
-    public function index(Request $request): Response
-    {
-        $analyses = Analysis::query()
-            ->ownedBy($request->user())
-            ->with('matchFolder')
-            ->latest()
-            ->get();
-
-        $groups = $analyses
-            ->groupBy(fn (Analysis $analysis) => $analysis->match_folder_id ?? 'unassigned')
-            ->map(function ($groupAnalyses) {
-                return [
-                    'folder' => $groupAnalyses->first()->matchFolder
-                        ? ['id' => $groupAnalyses->first()->matchFolder->id, 'name' => $groupAnalyses->first()->matchFolder->name]
-                        : null,
-                    'analyses' => $groupAnalyses->map(fn (Analysis $analysis) => $this->serializeListItem($analysis))->values(),
-                    'sort_key' => $groupAnalyses->max('created_at'),
-                ];
-            })
-            ->sortByDesc('sort_key')
-            ->map(fn (array $group) => [
-                'folder' => $group['folder'],
-                'analyses' => $group['analyses'],
-            ])
-            ->values();
-
-        return Inertia::render('analyses/index', [
-            'groups' => $groups,
-        ]);
-    }
-
-    /**
      * Render the analysis result page.
      */
     public function show(Request $request, Analysis $analysis): Response
@@ -239,26 +198,6 @@ class AnalysisController extends Controller
             'cannot_assess_reason' => $analysis->cannot_assess_reason,
             'error_code' => $analysis->error_code,
             'retryable' => $analysis->isRetryable(),
-        ];
-    }
-
-    /**
-     * Narrower than serialize(): a list row doesn't act on
-     * error_code/retryable directly, so they're left out.
-     *
-     * @return array<string, mixed>
-     */
-    private function serializeListItem(Analysis $analysis): array
-    {
-        return [
-            'id' => $analysis->id,
-            'status' => $analysis->status,
-            'verdict' => $analysis->verdict,
-            'reasoning' => $analysis->reasoning,
-            'law_reference' => $analysis->law_reference,
-            'confidence' => $analysis->confidence,
-            'cannot_assess_reason' => $analysis->cannot_assess_reason,
-            'created_at' => $analysis->created_at->toISOString(),
         ];
     }
 }

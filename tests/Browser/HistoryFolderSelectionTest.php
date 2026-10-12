@@ -12,18 +12,17 @@ use Tests\DuskTestCase;
 class HistoryFolderSelectionTest extends DuskTestCase
 {
     /**
-     * Regression test for the key-type bug plan review F1 found: the
-     * left-hand folder list's selection state and its `?folder=` URL sync
-     * must agree on a *string* key, or a numeric folder id would never
-     * round-trip through `URLSearchParams.get('folder')`.
+     * Regression test for the key-type bug plan review F1 found (now
+     * server-side rather than client-only state): the sidebar's folder nav
+     * (NavFolders) and the dashboard's `?folder=` filter must agree on a
+     * *string* key, or a numeric folder id would never round-trip.
      *
-     * Seeds two folders for one user, each with its own clip — "Folder B"
-     * is the truly most-recent one (selected by default), "Folder A" is
-     * older. Clicking "Folder A" in the left list must swap the
-     * right-hand panel to Folder A's clip, hide Folder B's clip, and
+     * Seeds two folders for one user, each with its own clip. Both clips
+     * are visible on the unfiltered dashboard; clicking "Folder A" in the
+     * sidebar must filter the list down to just Folder A's clip and
      * update the URL's `?folder=` to Folder A's id.
      */
-    public function test_clicking_a_folder_swaps_cards_and_updates_the_url(): void
+    public function test_clicking_a_folder_in_the_sidebar_filters_the_dashboard_and_updates_the_url(): void
     {
         $user = User::factory()->create();
 
@@ -33,21 +32,19 @@ class HistoryFolderSelectionTest extends DuskTestCase
         $analysisA = $this->makeAnalysis($user, 'folder-a-clip', $folderA, now()->subHours(2));
         $analysisB = $this->makeAnalysis($user, 'folder-b-clip', $folderB, now()->subMinute());
 
-        $this->browse(function (Browser $browser) use ($user, $folderA, $folderB, $analysisA, $analysisB) {
+        $this->browse(function (Browser $browser) use ($user, $folderA, $analysisA, $analysisB) {
             $browser->loginAs($user)
-                ->visit('/analyses')
-                ->waitFor("[data-testid=\"folder-button-{$folderB->id}\"]");
+                ->visit('/dashboard')
+                ->waitFor("[data-testid=\"folder-button-{$folderA->id}\"]");
 
-            // Folder B has the truly most recent clip, so it's selected by
-            // default: its card is visible, Folder A's is not in the DOM.
-            $browser->assertVisible("[data-testid=\"analysis-card-{$analysisB->id}\"]")
-                ->assertMissing("[data-testid=\"analysis-card-{$analysisA->id}\"]");
+            // Unfiltered dashboard shows both folders' clips.
+            $browser->assertVisible("[data-testid=\"analysis-card-{$analysisA->id}\"]")
+                ->assertVisible("[data-testid=\"analysis-card-{$analysisB->id}\"]");
 
             $browser->click("[data-testid=\"folder-button-{$folderA->id}\"]")
-                ->waitFor("[data-testid=\"analysis-card-{$analysisA->id}\"]");
+                ->waitUntilMissing("[data-testid=\"analysis-card-{$analysisB->id}\"]");
 
-            // Selecting Folder A swaps the panel: its card now shows,
-            // Folder B's no longer does.
+            // Filtering to Folder A hides Folder B's clip.
             $browser->assertVisible("[data-testid=\"analysis-card-{$analysisA->id}\"]")
                 ->assertMissing("[data-testid=\"analysis-card-{$analysisB->id}\"]")
                 ->assertQueryStringHas('folder', (string) $folderA->id);

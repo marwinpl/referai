@@ -21,7 +21,7 @@ class MatchFolderController extends Controller
 
         $matchFolder->update(['name' => $request->validated('name')]);
 
-        return to_route('analyses.index');
+        return to_route('dashboard');
     }
 
     /**
@@ -34,6 +34,6 @@ class MatchFolderController extends Controller
 
         $matchFolder->delete();
 
-        return to_route('analyses.index');
+        return to_route('dashboard');
     }
 }

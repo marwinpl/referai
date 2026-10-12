@@ -35,6 +35,12 @@ return [
         'hourly_cap_per_user' => env('GEMINI_HOURLY_CAP_PER_USER', 10),
         'base_url' => env('GEMINI_BASE_URL'),
         'fake_endpoint' => env('GEMINI_FAKE_ENDPOINT', false),
+        // USD per 1M tokens for the configured model/tier. Left at 0 (no
+        // cost shown) until set — there's no single correct default across
+        // Gemini models and pricing tiers, so a wrong guess here would be
+        // worse than an honest $0.00 on the dashboard.
+        'price_per_million_input_tokens' => (float) env('GEMINI_PRICE_PER_MILLION_INPUT_TOKENS', 0),
+        'price_per_million_output_tokens' => (float) env('GEMINI_PRICE_PER_MILLION_OUTPUT_TOKENS', 0),
     ],
 
     'ses' => [

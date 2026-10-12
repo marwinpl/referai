@@ -48,7 +48,7 @@ class RenameMatchFolderTest extends TestCase
 
         $this->actingAs($user)
             ->patch(route('match-folders.update', $folder), ['name' => 'New Name'])
-            ->assertRedirect(route('analyses.index'));
+            ->assertRedirect(route('dashboard'));
 
         $this->assertSame('New Name', $folder->refresh()->name);
     }

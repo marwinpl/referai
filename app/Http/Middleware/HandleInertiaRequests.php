@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\MatchFolder;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,12 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // The sidebar's folder nav (NavFolders) needs this on every
+            // authenticated page, not just the dashboard — it's how you
+            // jump straight to a folder's clips from anywhere in the app.
+            'matchFolders' => $request->user()
+                ? MatchFolder::query()->ownedBy($request->user())->orderBy('name')->get(['id', 'name'])
+                : [],
         ];
     }
 }

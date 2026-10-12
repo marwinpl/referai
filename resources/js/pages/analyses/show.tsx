@@ -11,7 +11,7 @@ import {
     isLowConfidence,
 } from '@/lib/analysis-copy';
 import { dashboard } from '@/routes';
-import { clip, index, status as statusRoute } from '@/routes/analyses';
+import { clip, status as statusRoute } from '@/routes/analyses';
 import type { AnalysisStatus, Verdict } from '@/types';
 
 const POLL_INTERVAL_MS = 2000;
@@ -104,9 +104,6 @@ export default function ShowAnalysis({
                 <div className="flex gap-4">
                     <Link href={dashboard()} className="text-sm underline">
                         &larr; Panel
-                    </Link>
-                    <Link href={index()} className="text-sm underline">
-                        Historia analiz
                     </Link>
                 </div>
 

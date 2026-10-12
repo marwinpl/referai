@@ -255,10 +255,22 @@ class GeminiClient
      */
     private function parseResponse(array $body): GeminiVerdictResult
     {
+        // Best-effort only: a GeminiUnavailable/InvalidResponse exception
+        // path never reaches here, so a failed analysis never gets a token
+        // count — that cost is genuinely unknown, not zero.
+        $promptTokens = data_get($body, 'usageMetadata.promptTokenCount');
+        $completionTokens = data_get($body, 'usageMetadata.candidatesTokenCount');
+        $promptTokens = is_int($promptTokens) ? $promptTokens : null;
+        $completionTokens = is_int($completionTokens) ? $completionTokens : null;
+
         $blockReason = data_get($body, 'promptFeedback.blockReason');
 
         if (is_string($blockReason) && $blockReason !== '') {
-            return $this->cannotAssessResult("Gemini zablokował odpowiedź (blockReason={$blockReason}).");
+            return $this->cannotAssessResult(
+                "Gemini zablokował odpowiedź (blockReason={$blockReason}).",
+                $promptTokens,
+                $completionTokens,
+            );
         }
 
         $candidate = data_get($body, 'candidates.0');
@@ -270,7 +282,11 @@ class GeminiClient
         $finishReason = data_get($candidate, 'finishReason');
 
         if ($finishReason === 'SAFETY') {
-            return $this->cannotAssessResult('Gemini oznaczył materiał jako niebezpieczny (finishReason=SAFETY) i nie wydał werdyktu.');
+            return $this->cannotAssessResult(
+                'Gemini oznaczył materiał jako niebezpieczny (finishReason=SAFETY) i nie wydał werdyktu.',
+                $promptTokens,
+                $completionTokens,
+            );
         }
 
         if ($finishReason === 'MAX_TOKENS') {
@@ -289,10 +305,10 @@ class GeminiClient
             throw new GeminiInvalidResponseException('Gemini response was not valid JSON.', previous: $e);
         }
 
-        return $this->buildResult($decoded);
+        return $this->buildResult($decoded, $promptTokens, $completionTokens);
     }
 
-    private function cannotAssessResult(string $reasoning): GeminiVerdictResult
+    private function cannotAssessResult(string $reasoning, ?int $promptTokens = null, ?int $completionTokens = null): GeminiVerdictResult
     {
         return new GeminiVerdictResult(
             status: GeminiVerdictResult::STATUS_CANNOT_ASSESS,
@@ -300,10 +316,12 @@ class GeminiClient
             lawReference: null,
             confidence: null,
             cannotAssessReason: GeminiVerdictResult::CANNOT_ASSESS_UNCLEAR,
+            promptTokens: $promptTokens,
+            completionTokens: $completionTokens,
         );
     }
 
-    private function buildResult(mixed $decoded): GeminiVerdictResult
+    private function buildResult(mixed $decoded, ?int $promptTokens = null, ?int $completionTokens = null): GeminiVerdictResult
     {
         if (! is_array($decoded)) {
             throw new GeminiInvalidResponseException('Gemini response JSON was not an object.');
@@ -353,6 +371,8 @@ class GeminiClient
             lawReference: is_string($decoded['law_reference'] ?? null) ? $decoded['law_reference'] : null,
             confidence: is_numeric($confidence) ? (float) $confidence : null,
             cannotAssessReason: $status === GeminiVerdictResult::STATUS_CANNOT_ASSESS ? $cannotAssessReason : null,
+            promptTokens: $promptTokens,
+            completionTokens: $completionTokens,
         );
     }
 

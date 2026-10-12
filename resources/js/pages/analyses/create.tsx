@@ -14,6 +14,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { dashboard } from '@/routes';
 import { create } from '@/routes/analyses';
 
 // Mirrors StoreAnalysisRequest::rules() (app/Http/Requests/StoreAnalysisRequest.php):
@@ -220,4 +221,5 @@ CreateAnalysis.layout = {
             href: create(),
         },
     ],
+    backHref: dashboard(),
 };

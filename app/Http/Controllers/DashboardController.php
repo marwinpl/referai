@@ -3,37 +3,97 @@
 namespace App\Http\Controllers;
 
 use App\Models\Analysis;
+use App\Support\GeminiCostEstimator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
     /**
-     * Render the dashboard with the player's 5 most recent analyses, newest
-     * first. Ownership is enforced via Analysis::scopeOwnedBy() — see that
-     * scope's docblock (same pattern as AnalysisController::index()).
+     * Render the dashboard: the player's own analyses grouped by match
+     * folder (same grouping Phase 2's standalone Historia page used to
+     * own, before it was folded in here), plus summary stats across *all*
+     * of the player's analyses regardless of the `?folder=` filter below.
+     * Ownership is enforced via Analysis::scopeOwnedBy() — see that
+     * scope's docblock.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, GeminiCostEstimator $costEstimator): Response
     {
-        $recentAnalyses = Analysis::query()
+        $folder = $request->query('folder');
+
+        $analysesQuery = Analysis::query()
             ->ownedBy($request->user())
-            ->latest()
-            ->take(5)
-            ->get()
-            ->map(fn (Analysis $analysis) => $this->serializeListItem($analysis))
-            ->values();
+            ->with('matchFolder')
+            ->latest();
+
+        if ($folder === 'unassigned') {
+            $analysesQuery->whereNull('match_folder_id');
+        } elseif (is_numeric($folder)) {
+            $analysesQuery->where('match_folder_id', (int) $folder);
+        }
+
+        $groups = $this->groupByFolder($analysesQuery->get());
 
         return Inertia::render('dashboard', [
-            'recentAnalyses' => $recentAnalyses,
+            'groups' => $groups,
+            'activeFolder' => is_string($folder) ? $folder : null,
+            'stats' => $this->buildStats($request, $costEstimator),
         ]);
     }
 
     /**
-     * Same shape as AnalysisController::serializeListItem() — kept as a
-     * separate private copy here rather than a shared helper, matching how
-     * AnalysisController itself doesn't expose it publicly.
+     * @return array{total: int, unresolved: int, estimatedCostUsd: float}
+     */
+    private function buildStats(Request $request, GeminiCostEstimator $costEstimator): array
+    {
+        $own = Analysis::query()->ownedBy($request->user());
+
+        return [
+            'total' => $own->clone()->count(),
+            'unresolved' => $own->clone()->whereIn('status', [
+                Analysis::STATUS_FAILED,
+                Analysis::STATUS_CANNOT_ASSESS,
+            ])->count(),
+            'estimatedCostUsd' => $costEstimator->estimateUsd(
+                (int) $own->clone()->sum('prompt_tokens'),
+                (int) $own->clone()->sum('completion_tokens'),
+            ),
+        ];
+    }
+
+    /**
+     * Groups analyses by match folder (plus an "unassigned" group), each
+     * group ordered so the group whose newest clip is most recent appears
+     * first. Moved verbatim from the former AnalysisController::index().
      *
+     * @param  Collection<int, Analysis>  $analyses
+     * @return array<int, array{folder: array{id: int, name: string}|null, analyses: array<int, array<string, mixed>>}>
+     */
+    private function groupByFolder($analyses): array
+    {
+        return $analyses
+            ->groupBy(fn (Analysis $analysis) => $analysis->match_folder_id ?? 'unassigned')
+            ->map(function ($groupAnalyses) {
+                return [
+                    'folder' => $groupAnalyses->first()->matchFolder
+                        ? ['id' => $groupAnalyses->first()->matchFolder->id, 'name' => $groupAnalyses->first()->matchFolder->name]
+                        : null,
+                    'analyses' => $groupAnalyses->map(fn (Analysis $analysis) => $this->serializeListItem($analysis))->values(),
+                    'sort_key' => $groupAnalyses->max('created_at'),
+                ];
+            })
+            ->sortByDesc('sort_key')
+            ->map(fn (array $group) => [
+                'folder' => $group['folder'],
+                'analyses' => $group['analyses'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function serializeListItem(Analysis $analysis): array

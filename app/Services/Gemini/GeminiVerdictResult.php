@@ -50,5 +50,7 @@ readonly class GeminiVerdictResult
         public ?string $lawReference,
         public ?float $confidence,
         public ?string $cannotAssessReason,
+        public ?int $promptTokens = null,
+        public ?int $completionTokens = null,
     ) {}
 }

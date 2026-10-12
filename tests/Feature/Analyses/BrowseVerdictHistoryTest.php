@@ -11,10 +11,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Every `component('analyses/index', false)` call below passes `false` for
- * inertia-laravel's on-disk component-file check: `resources/js/pages/
- * analyses/index.tsx` doesn't exist yet (Phase 2 of this change), so this
- * backend-only phase asserts props/ownership/grouping without it.
+ * Covers the grouped-by-folder list that used to be its own Historia page
+ * (`GET /analyses`) before the dashboard redesign folded it into
+ * DashboardController::index() — same grouping, same props, now served
+ * from `GET /dashboard` and rendered by `dashboard.tsx`.
  */
 class BrowseVerdictHistoryTest extends TestCase
 {
@@ -29,10 +29,10 @@ class BrowseVerdictHistoryTest extends TestCase
         $strangerAnalysis = $this->makeAnalysis($stranger, 'stranger-clip');
 
         $this->actingAs($owner)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->has('groups', 1)
                 ->where('groups.0.analyses.0.id', $ownAnalysis->id)
                 ->has('groups.0.analyses', 1),
@@ -49,9 +49,9 @@ class BrowseVerdictHistoryTest extends TestCase
         $newer = $this->makeAnalysis($user, 'newer-clip', createdAt: now()->subMinute());
 
         $this->actingAs($user)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->where('groups.0.analyses.0.id', $newer->id)
                 ->where('groups.0.analyses.1.id', $older->id),
             );
@@ -62,10 +62,10 @@ class BrowseVerdictHistoryTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->has('groups', 0),
             );
     }
@@ -87,9 +87,9 @@ class BrowseVerdictHistoryTest extends TestCase
         $this->makeAnalysis($stranger, 'stranger-unassigned-clip');
 
         $this->actingAs($owner)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->has('groups', 1)
                 ->where('groups.0.folder.id', $ownFolder->id)
                 ->where('groups.0.analyses.0.id', $ownAnalysis->id)
@@ -122,9 +122,9 @@ class BrowseVerdictHistoryTest extends TestCase
         $unassigned = $this->makeAnalysis($user, 'unassigned-clip', createdAt: now()->subHour());
 
         $this->actingAs($user)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->has('groups', 3)
                 ->where('groups.0.folder.id', $folderB->id)
                 ->where('groups.0.analyses.0.id', $folderBNewest->id)
@@ -150,9 +150,9 @@ class BrowseVerdictHistoryTest extends TestCase
         $unassignedAnalysis = $this->makeAnalysis($user, 'unassigned-clip', createdAt: now()->subMinute());
 
         $this->actingAs($user)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->has('groups', 2)
                 ->where('groups.0.folder', null)
                 ->where('groups.0.analyses.0.id', $unassignedAnalysis->id)
@@ -185,9 +185,9 @@ class BrowseVerdictHistoryTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('analyses.index'))
+            ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('analyses/index', false)
+                ->component('dashboard', false)
                 ->has('groups', 1)
                 ->where('groups.0.analyses.0.id', $analysis->id)
                 ->where('groups.0.analyses.0.confidence', fn ($confidence) => $confidence !== null),

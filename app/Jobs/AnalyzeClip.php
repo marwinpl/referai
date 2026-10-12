@@ -83,6 +83,8 @@ class AnalyzeClip implements ShouldQueue
         $analysis->law_reference = $result->lawReference;
         $analysis->confidence = $result->confidence;
         $analysis->cannot_assess_reason = $result->cannotAssessReason;
+        $analysis->prompt_tokens = $result->promptTokens;
+        $analysis->completion_tokens = $result->completionTokens;
 
         $this->finalize($analysis);
     }

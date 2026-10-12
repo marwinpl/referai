@@ -6,7 +6,7 @@ Laravel 13 / PHP 8.4+ app (`refer-ai`), SQLite, Vite 8 + Tailwind 4. Stack ratio
 
 ## Commands
 - `composer setup` — one-shot install: deps, `.env`, key, migrate, `npm install --ignore-scripts`, build
-- `composer dev` — runs `php artisan dev` (Laravel 13 built-in, not the old `concurrently` script)
+- `composer dev` — runs `php artisan dev` (Laravel 13 built-in, not the old `concurrently` script), with `PHP_INI_SCAN_DIR` pointed at `php.d/` so the built-in server picks up `php.d/local-dev.ini`'s upload-size overrides (see Gotchas)
 - `composer test` — clears config cache, then `php artisan test`. Always use this instead of bare `phpunit`, or a cached config leaks into tests
 - `vendor/bin/pint` — formatter, Laravel preset defaults. No composer script or `pint.json` exists
 
@@ -15,6 +15,7 @@ Laravel 13 / PHP 8.4+ app (`refer-ai`), SQLite, Vite 8 + Tailwind 4. Stack ratio
 - Session, queue and cache all use the `database` driver. Run `php artisan migrate` before starting the app or a worker
 - Tests use in-memory SQLite (`phpunit.xml`), so they never touch `database/database.sqlite`
 - Tests are PHPUnit class-style (`test_*` methods), not Pest
+- `php artisan serve`'s built-in server inherits whatever `upload_max_filesize`/`post_max_size` your local PHP install's own `php.ini` has — typically far below the 50MB clip limit `StoreAnalysisRequest` validates against (Homebrew's default `upload_max_filesize` is 2M), so an upload over that fails as a raw `PostTooLargeException` before Laravel ever sees the request. `composer dev` fixes this via `php.d/local-dev.ini` (loaded additively through `PHP_INI_SCAN_DIR`, not a full `php.ini` swap). Running `php artisan serve` directly (bypassing `composer dev`) skips that override — prefix it the same way: `PHP_INI_SCAN_DIR=":${PWD}/php.d" php artisan serve`. The repo-root `php.ini` is a *different* file — Railway/Railpack's full production `php.ini`, not used locally at all
 
 ## UI
 - Tokens live in `resources/css/app.css` (`:root`/`.dark` → `@theme`). No

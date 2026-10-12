@@ -3,6 +3,7 @@ import { ClipboardCheck, Sparkles, Upload } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { VarRobotIllustration } from '@/components/var-robot-illustration';
 import { login, register } from '@/routes';
 
 const STEPS = [
@@ -31,7 +32,7 @@ export default function Welcome() {
                 <header className="w-full px-6 py-6 lg:px-12">
                     <nav className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <AppLogoIcon className="size-8 fill-current text-foreground" />
+                            <AppLogoIcon className="size-10" />
                             <span className="font-medium">ReferAI</span>
                         </div>
                         <div className="flex items-center gap-4">
@@ -99,6 +100,8 @@ export default function Welcome() {
                         </Card>
                     </div>
                 </main>
+
+                <VarRobotIllustration className="opacity-20 dark:opacity-35" />
             </div>
         </>
     );
