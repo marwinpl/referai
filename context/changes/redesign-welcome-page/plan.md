@@ -412,13 +412,13 @@ rows; no new table/column.
 
 #### Automated
 
-- [ ] 1.1 `composer test` passes, including the tests below
-- [ ] 1.2 Unauthenticated `GET /` renders the `welcome` component (200, no redirect)
-- [ ] 1.3 Authenticated `GET /` redirects to `route('dashboard')`
-- [ ] 1.4 `tests/Feature/DashboardTest.php`'s two existing assertions still pass unmodified
-- [ ] 1.5 Dashboard's `recentAnalyses` prop contains only the requesting user's own analyses, newest first, capped at 5
-- [ ] 1.6 A player with zero analyses gets an empty `recentAnalyses` array
-- [ ] 1.7 `vendor/bin/pint` reports no changes needed on touched files
+- [x] 1.1 `composer test` passes, including the tests below — c37a58e
+- [x] 1.2 Unauthenticated `GET /` renders the `welcome` component (200, no redirect) — c37a58e
+- [x] 1.3 Authenticated `GET /` redirects to `route('dashboard')` — c37a58e
+- [x] 1.4 `tests/Feature/DashboardTest.php`'s two existing assertions still pass unmodified — c37a58e
+- [x] 1.5 Dashboard's `recentAnalyses` prop contains only the requesting user's own analyses, newest first, capped at 5 — c37a58e
+- [x] 1.6 A player with zero analyses gets an empty `recentAnalyses` array — c37a58e
+- [x] 1.7 `vendor/bin/pint` reports no changes needed on touched files — c37a58e
 
 ### Phase 2: Frontend — rebuild welcome.tsx
 
@@ -430,10 +430,10 @@ rows; no new table/column.
 
 #### Manual
 
-- [ ] 2.4 Visiting `/` as a guest shows the new ReferAI hero, not the Laravel starter content
-- [ ] 2.5 Both CTA buttons navigate to the correct route (register/login)
-- [ ] 2.6 The page matches both light and dark mode via the token system
-- [ ] 2.7 Layout holds at desktop and one mobile width
+- [x] 2.4 Visiting `/` as a guest shows the new ReferAI hero, not the Laravel starter content
+- [x] 2.5 Both CTA buttons navigate to the correct route (register/login)
+- [x] 2.6 The page matches both light and dark mode via the token system
+- [x] 2.7 Layout holds at desktop and one mobile width
 
 ### Phase 3: Frontend — rebuild dashboard.tsx
 
