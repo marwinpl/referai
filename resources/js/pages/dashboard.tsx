@@ -1,10 +1,60 @@
 import { Head, Link } from '@inertiajs/react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { dashboard } from '@/routes';
 import { create, index } from '@/routes/analyses';
+import type { AnalysisStatus, Verdict } from '@/types';
 
-export default function Dashboard() {
+type RecentAnalysis = {
+    id: number;
+    status: AnalysisStatus;
+    verdict: Verdict;
+    reasoning: string | null;
+    law_reference: string | null;
+    confidence: string | null;
+    cannot_assess_reason: string | null;
+    created_at: string;
+};
+
+// Mirrors resources/js/pages/analyses/index.tsx's STATUS_LABEL/
+// STATUS_BADGE_VARIANT (page-local duplication, not a shared import — this
+// repo's established per-page-local-type/helper convention).
+const STATUS_LABEL: Record<AnalysisStatus, string> = {
+    pending: 'Oczekująca',
+    processing: 'W toku',
+    succeeded: 'Zakończona',
+    failed: 'Błąd',
+    cannot_assess: 'Nie można ocenić',
+};
+
+const STATUS_BADGE_VARIANT: Record<
+    AnalysisStatus,
+    'default' | 'secondary' | 'destructive' | 'outline'
+> = {
+    pending: 'outline',
+    processing: 'secondary',
+    succeeded: 'default',
+    failed: 'destructive',
+    cannot_assess: 'outline',
+};
+
+function formatDate(isoDate: string): string {
+    return new Date(isoDate).toLocaleString('pl-PL', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
+}
+
+function verdictText(verdict: Verdict): string {
+    return verdict === 'foul' ? 'Faul' : 'Brak faulu';
+}
+
+export default function Dashboard({
+    recentAnalyses,
+}: {
+    recentAnalyses: RecentAnalysis[];
+}) {
     return (
         <>
             <Head title="Dashboard" />
@@ -17,20 +67,42 @@ export default function Dashboard() {
                         <Link href={index()}>Historia</Link>
                     </Button>
                 </div>
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                {recentAnalyses.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                        Brak analiz — wgraj swój pierwszy klip.
+                    </p>
+                ) : (
+                    <div className="grid auto-rows-min gap-4 md:grid-cols-3">
+                        {recentAnalyses.map((analysis) => (
+                            <Card key={analysis.id}>
+                                <CardHeader>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <CardTitle className="text-sm text-muted-foreground">
+                                            {formatDate(analysis.created_at)}
+                                        </CardTitle>
+                                        <Badge
+                                            variant={
+                                                STATUS_BADGE_VARIANT[
+                                                    analysis.status
+                                                ]
+                                            }
+                                        >
+                                            {STATUS_LABEL[analysis.status]}
+                                        </Badge>
+                                    </div>
+                                </CardHeader>
+                                {analysis.status === 'succeeded' && (
+                                    <CardContent>
+                                        <p className="text-sm font-medium">
+                                            {verdictText(analysis.verdict)}
+                                        </p>
+                                    </CardContent>
+                                )}
+                            </Card>
+                        ))}
                     </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+                )}
             </div>
         </>
     );

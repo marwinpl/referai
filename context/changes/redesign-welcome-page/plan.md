@@ -424,30 +424,30 @@ rows; no new table/column.
 
 #### Automated
 
-- [ ] 2.1 `composer test` passes (no regression)
-- [ ] 2.2 `npm run types:check` completes with no TypeScript errors in the touched file
-- [ ] 2.3 Hardcoded-value scan on `resources/js/pages/welcome.tsx` returns 0 hits
+- [x] 2.1 `composer test` passes (no regression) — 11807fd
+- [x] 2.2 `npm run types:check` completes with no TypeScript errors in the touched file — 11807fd
+- [x] 2.3 Hardcoded-value scan on `resources/js/pages/welcome.tsx` returns 0 hits — 11807fd
 
 #### Manual
 
-- [x] 2.4 Visiting `/` as a guest shows the new ReferAI hero, not the Laravel starter content
-- [x] 2.5 Both CTA buttons navigate to the correct route (register/login)
-- [x] 2.6 The page matches both light and dark mode via the token system
-- [x] 2.7 Layout holds at desktop and one mobile width
+- [x] 2.4 Visiting `/` as a guest shows the new ReferAI hero, not the Laravel starter content — 11807fd
+- [x] 2.5 Both CTA buttons navigate to the correct route (register/login) — 11807fd
+- [x] 2.6 The page matches both light and dark mode via the token system — 11807fd
+- [x] 2.7 Layout holds at desktop and one mobile width — 11807fd
 
 ### Phase 3: Frontend — rebuild dashboard.tsx
 
 #### Automated
 
-- [ ] 3.1 `composer test` passes (no regression)
-- [ ] 3.2 `npm run types:check` completes with no TypeScript errors in the touched file
-- [ ] 3.3 Hardcoded-value scan on `resources/js/pages/dashboard.tsx` returns 0 hits
+- [x] 3.1 `composer test` passes (no regression)
+- [x] 3.2 `npm run types:check` completes with no TypeScript errors in the touched file
+- [x] 3.3 Hardcoded-value scan on `resources/js/pages/dashboard.tsx` returns 0 hits
 
 #### Manual
 
-- [ ] 3.4 Visiting `/dashboard` with analyses shows up to 5 real recent analyses as cards, newest first
-- [ ] 3.5 Visiting `/dashboard` as a brand-new player shows the empty state
-- [ ] 3.6 "Wgraj klip" and "Historia" buttons still work unchanged
+- [x] 3.4 Visiting `/dashboard` with analyses shows up to 5 real recent analyses as cards, newest first
+- [x] 3.5 Visiting `/dashboard` as a brand-new player shows the empty state
+- [x] 3.6 "Wgraj klip" and "Historia" buttons still work unchanged
 
 ### Phase 4: States, visual gate & guardrail rule
 
