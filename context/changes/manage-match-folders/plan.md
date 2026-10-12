@@ -339,8 +339,8 @@ None — no schema change. `nullOnDelete()` already exists from S-03.
 
 #### Automated
 
-- [x] 2.1 `composer test` passes (no regression)
-- [x] 2.2 Type-check completes with no errors in the touched file
+- [x] 2.1 `composer test` passes (no regression) — 608fc8c
+- [x] 2.2 Type-check completes with no errors in the touched file — 608fc8c
 
 #### Manual
 
@@ -354,9 +354,9 @@ None — no schema change. `nullOnDelete()` already exists from S-03.
 > their underlying intent (name updates propagate, the ⋮ click doesn't
 > steal a click meant for folder selection) is unchanged.
 
-- [x] 2.3 Renaming a folder via the ⋮ menu updates its name in the left-hand folder list
-- [x] 2.4 Renaming to a colliding name shows the validation error and changes nothing
-- [x] 2.5 Deleting a folder removes its entry from the left-hand list; its clips appear under "Bez folderu"
-- [x] 2.6 Opening the ⋮ menu does not select/switch the folder (the ⋮ button and the select button are independent)
-- [x] 2.7 "Bez folderu" has no ⋮ menu
-- [x] 2.8 A second test account's folders are not reachable to rename or delete
+- [x] 2.3 Renaming a folder via the ⋮ menu updates its name in the left-hand folder list — 608fc8c
+- [x] 2.4 Renaming to a colliding name shows the validation error and changes nothing — 608fc8c
+- [x] 2.5 Deleting a folder removes its entry from the left-hand list; its clips appear under "Bez folderu" — 608fc8c
+- [x] 2.6 Opening the ⋮ menu does not select/switch the folder (the ⋮ button and the select button are independent) — 608fc8c
+- [x] 2.7 "Bez folderu" has no ⋮ menu — 608fc8c
+- [x] 2.8 A second test account's folders are not reachable to rename or delete — 608fc8c

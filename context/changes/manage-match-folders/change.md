@@ -1,9 +1,9 @@
 ---
 change_id: manage-match-folders
 title: Rename/delete match folders
-status: implementing
+status: implemented
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-10-12
 ---
 
 ## Notes
