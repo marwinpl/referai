@@ -453,12 +453,12 @@ rows; no new table/column.
 
 #### Automated
 
-- [x] 4.1 `composer test` passes (no regression)
-- [x] 4.2 `npm run types:check` completes with no TypeScript errors
-- [x] 4.3 Hardcoded-value scan on both `welcome.tsx` and `dashboard.tsx` returns 0 hits (re-run)
+- [x] 4.1 `composer test` passes (no regression) — 9e054a2
+- [x] 4.2 `npm run types:check` completes with no TypeScript errors — 9e054a2
+- [x] 4.3 Hardcoded-value scan on both `welcome.tsx` and `dashboard.tsx` returns 0 hits (re-run) — 9e054a2
 
 #### Manual
 
-- [x] 4.4 Kitchen sink (or screenshot spec) shows every applicable state for both pages at desktop and one mobile width
-- [x] 4.5 Keyboard tab order reaches every interactive element on both pages with a visible focus ring
-- [x] 4.6 `CLAUDE.md`'s new UI section is accurate and findable
+- [x] 4.4 Kitchen sink (or screenshot spec) shows every applicable state for both pages at desktop and one mobile width — 9e054a2
+- [x] 4.5 Keyboard tab order reaches every interactive element on both pages with a visible focus ring — 9e054a2
+- [x] 4.6 `CLAUDE.md`'s new UI section is accurate and findable — 9e054a2
