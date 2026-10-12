@@ -1,10 +1,10 @@
 ---
 change_id: browse-verdict-history
 title: Browse own verdict history
-status: impl_reviewed
+status: archived
 created: 2026-10-05
 updated: 2026-10-06
-archived_at: null
+archived_at: 2026-10-06T11:26:42Z
 ---
 
 ## Notes

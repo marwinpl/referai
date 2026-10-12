@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 use Illuminate\Validation\Validator;
 
@@ -23,6 +24,8 @@ class StoreAnalysisRequest extends FormRequest
     {
         return [
             'clip' => ['required', 'file', 'max:51200', File::types(['mp4', 'mov', 'webm', '3gp'])],
+            'match_folder_id' => ['nullable', 'integer', Rule::exists('match_folders', 'id')->where('user_id', $this->user()->id)],
+            'new_match_folder_name' => ['nullable', 'string', 'max:255'],
         ];
     }
 

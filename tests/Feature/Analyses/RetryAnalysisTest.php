@@ -79,7 +79,7 @@ class RetryAnalysisTest extends TestCase
         $analysis = Analysis::forceCreate([
             'user_id' => $user->id,
             'status' => Analysis::STATUS_FAILED,
-            'error_code' => 'gemini_invalid_response',
+            'error_code' => Analysis::ERROR_GEMINI_INVALID_RESPONSE,
             'path' => $user->id.'/clip.mp4',
             'mime' => 'video/mp4',
             'size' => 1024,

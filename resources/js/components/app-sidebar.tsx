@@ -1,7 +1,7 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { LayoutGrid, Upload } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
+import { NavFolders } from '@/components/nav-folders';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -12,8 +12,10 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { create } from '@/routes/analyses';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -22,22 +24,16 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
-];
-
-const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Wgraj klip',
+        href: create(),
+        icon: Upload,
     },
 ];
 
 export function AppSidebar() {
+    const { matchFolders } = usePage().props;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -54,10 +50,22 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                <NavFolders folders={matchFolders} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                {/* The collapse/expand trigger used to live in the page
+                    header (AppSidebarHeader) — moved here so the header can
+                    show a "back to dashboard" button instead when on the
+                    upload page. */}
+                <SidebarMenu>
+                    <SidebarMenuItem className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
+                        <span className="px-2 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
+                            Zwiń panel
+                        </span>
+                        <SidebarTrigger />
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

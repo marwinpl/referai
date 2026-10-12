@@ -6,7 +6,7 @@ Laravel 13 / PHP 8.4+ app (`refer-ai`), SQLite, Vite 8 + Tailwind 4. Stack ratio
 
 ## Commands
 - `composer setup` — one-shot install: deps, `.env`, key, migrate, `npm install --ignore-scripts`, build
-- `composer dev` — runs `php artisan dev` (Laravel 13 built-in, not the old `concurrently` script)
+- `composer dev` — runs `php artisan dev` (Laravel 13 built-in, not the old `concurrently` script), with `PHP_INI_SCAN_DIR` pointed at `php.d/` so the built-in server picks up `php.d/local-dev.ini`'s upload-size overrides (see Gotchas)
 - `composer test` — clears config cache, then `php artisan test`. Always use this instead of bare `phpunit`, or a cached config leaks into tests
 - `vendor/bin/pint` — formatter, Laravel preset defaults. No composer script or `pint.json` exists
 
@@ -15,41 +15,41 @@ Laravel 13 / PHP 8.4+ app (`refer-ai`), SQLite, Vite 8 + Tailwind 4. Stack ratio
 - Session, queue and cache all use the `database` driver. Run `php artisan migrate` before starting the app or a worker
 - Tests use in-memory SQLite (`phpunit.xml`), so they never touch `database/database.sqlite`
 - Tests are PHPUnit class-style (`test_*` methods), not Pest
+- `php artisan serve`'s built-in server inherits whatever `upload_max_filesize`/`post_max_size` your local PHP install's own `php.ini` has — typically far below the 50MB clip limit `StoreAnalysisRequest` validates against (Homebrew's default `upload_max_filesize` is 2M), so an upload over that fails as a raw `PostTooLargeException` before Laravel ever sees the request. `composer dev` fixes this via `php.d/local-dev.ini` (loaded additively through `PHP_INI_SCAN_DIR`, not a full `php.ini` swap). Running `php artisan serve` directly (bypassing `composer dev`) skips that override — prefix it the same way: `PHP_INI_SCAN_DIR=":${PWD}/php.d" php artisan serve`. The repo-root `php.ini` is a *different* file — Railway/Railpack's full production `php.ini`, not used locally at all
+
+## UI
+- Tokens live in `resources/css/app.css` (`:root`/`.dark` → `@theme`). No
+  literal colours or arbitrary values in views — use tokens.
+- Shared components live in `resources/js/components/ui/` — check there, or
+  run `npx shadcn add <name>`, before building a new primitive.
+- `tests/Browser/WelcomeAndDashboardStatesTest.php` is the visual gate for
+  `welcome.tsx`/`dashboard.tsx`: default/hover/focus-visible at desktop and
+  mobile widths, plus dashboard's empty/populated states.
 
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
-## 10xDevs AI Toolkit - Module 3, Lesson 4 (E2E Tests)
+## 10xDevs AI Toolkit - Module 4, Lesson 5 (DDD Modernisation)
 
-**For E2E tests, use the two M3L4 skills in this order:**
+Surface the domain the legacy code never named, then use it as input for the next cycle.
 
-1. **`/10x-e2e-setup`** — one-time setup: Playwright config (`webServer`,
-   auth `setup` project, `storageState`), a green seed test, and `context/foundation/test-stack.md`.
-2. **`/10x-e2e`** — the per-risk loop: risk → explore the running app with
-   `playwright-cli` → generate → review against the five anti-patterns →
-   re-prompt by name → verify with a deliberate break.
+```
+domain distillation -> invariant aggregate / anti-corruption layer -> /10x-shape -> /10x-roadmap -> /10x-research -> /10x-plan
+```
 
-The skills' `references/` carry the full rules, anti-patterns, seed pattern, and
-prompt-template.
+### Task Router - Where to start
 
-A few hard rules that hold even before you invoke the skill:
+| Skill / prompt | Use it when |
+| --- | --- |
+| `/10x-domain-distillation` | One-run domain map. It writes the ubiquitous language with its sources, Core/Supporting/Generic subdomains, invariants and whether the code enforces them, model-vs-code drift, and a fix-first ranking to `context/domain/domain-distillation.md`, plus `context/domain/glossary.md`. Use `--replace` to refresh; the previous run moves to `context/archive/`. |
+| `m4l5-1-domain-distillation` | The same distillation as a single prompt, run step by step. |
+| `m4l5-2-invariant-aggregate-refactor` | A core business rule is enforced in many places or not at all. Plans a guardian aggregate that owns it. |
+| `m4l5-3-anti-corruption-layer` | An external dependency leaks into the domain. Plans an Anti-Corruption Layer around it. |
+| `/10x-shape` -> `/10x-roadmap` -> `/10x-research` -> `/10x-plan` | Feeding the `context/domain/` artifacts into the next cycle. |
 
-- **Locators:** `getByRole` / `getByLabel` / `getByText` first; `getByTestId`
-  only when accessibility attributes are ambiguous. Never CSS selectors, XPath,
-  or DOM structure.
-- **Never `page.waitForTimeout()`.** Wait for state: `toBeVisible()`,
-  `waitForURL()`, `waitForResponse()`.
-- **Test independence + cleanup.** Each test runs standalone — its own setup,
-  action, assertion, and cleanup; unique ids (timestamp suffix) so parallel runs
-  and re-runs don't collide.
+### Hard rules
 
-Two boundaries to keep straight:
-
-- **DOM (snapshot) is the default.** Vision (`--caps=vision`) is a supplement for
-  visual-only risks (layout, z-index, animation); for pixel regression prefer
-  deterministic tools (`toHaveScreenshot`, Argos, Lost Pixel). VLM model
-  selection/cost is a debugging topic (Lesson 5), not testing.
-- **A red test is a signal, not a chore.** A changed selector → update the
-  locator in a reviewed diff. A changed business behavior → the test caught a
-  bug; never edit the assertion to match it. Fixing failing tests is Lesson 5.
+- **Discover the domain; don't assume it.** Start with no entity names, aggregates or paths, and cite where every term comes from (a document or the code).
+- **Produce a map or a plan, not code.** These artifacts don't modify production code; the change happens later through `/10x-plan` -> `/10x-implement`.
+- **Use the glossary's terms.** Once `context/domain/glossary.md` exists, use its terms in code, plans and conversations, and avoid the names it marks "don't call it".
 
 <!-- END @przeprogramowani/10x-cli -->
