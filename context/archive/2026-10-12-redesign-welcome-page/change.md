@@ -1,10 +1,10 @@
 ---
 change_id: redesign-welcome-page
 title: Replace the public "/" page's Laravel starter mockup with a real ReferAI page
-status: impl_reviewed
+status: archived
 created: 2026-10-12
 updated: 2026-10-12
-archived_at: null
+archived_at: 2026-10-12T13:13:07Z
 ---
 
 ## Notes
