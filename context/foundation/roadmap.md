@@ -48,7 +48,7 @@ Amatorscy gracze bez dostępu do oficjalnego sędziego kłócą się o sporne ko
 | S-01 | upload-clip-get-verdict | wgrać klip i w tej samej sesji dostać werdykt z uzasadnieniem | F-01, F-02 | US-01, FR-001, FR-002, FR-003 | done |
 | S-02 | browse-verdict-history | przeglądać płaską historię swoich analiz | S-01 | FR-004 | done |
 | S-03 | group-clips-by-match | wybrać/utworzyć folder meczu przy uploadzie i widzieć klipy pogrupowane | S-01 | US-02, FR-005, FR-006 | done |
-| S-04 | manage-match-folders | zmienić nazwę lub usunąć folder meczu | S-03 | US-02, FR-007, FR-008 | proposed |
+| S-04 | manage-match-folders | zmienić nazwę lub usunąć folder meczu | S-03 | US-02, FR-007, FR-008 | in-progress |
 
 ## Baseline
 
@@ -139,7 +139,7 @@ Co już istnieje w kodzie na `2026-09-23` (auto-research + potwierdzenie użytko
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Ścieżka usuwania ma konkretny wymóg poprawności (klipy przeżywają, tracą tylko przypisanie do folderu) — warto to zaznaczyć dla projektowania testów w `/10x-plan`, to nie jest ryzyko sekwencjonowania.
-- **Status:** proposed
+- **Status:** in-progress — implementacja rozpoczęta 2026-10-06 przy `/10x-implement` → `context/changes/manage-match-folders/plan.md`.
 
 ## Backlog Handoff
 

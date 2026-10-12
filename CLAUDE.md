@@ -18,26 +18,28 @@ Laravel 13 / PHP 8.4+ app (`refer-ai`), SQLite, Vite 8 + Tailwind 4. Stack ratio
 
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
-## 10xDevs AI Toolkit - Module 4, Lesson 2 (Project Map)
+## 10xDevs AI Toolkit - Module 4, Lesson 5 (DDD Modernisation)
 
-Get up to speed in an unfamiliar or legacy repo from evidence, not from directory trees: **Wide Scan first, Deep Focus later.**
+Surface the domain the legacy code never named, then use it as input for the next cycle.
 
 ```
-git history + dependency graph + contributors -> context/map/repo-map.md -> focused /10x-research
+domain distillation -> invariant aggregate / anti-corruption layer -> /10x-shape -> /10x-roadmap -> /10x-research -> /10x-plan
 ```
 
 ### Task Router - Where to start
 
 | Skill / prompt | Use it when |
 | --- | --- |
-| `/10x-repo-map` | One-run Project Map. It ranks business capabilities by criticality × buzz, keeps its evidence in `context/map/evidence/`, and writes `context/map/repo-map.md` with risk zones, a first-day reading list and explicit unknowns. Use `--replace` to refresh; the previous run moves to `context/archive/`. |
-| `m4l2-1-territory-git-history` -> `m4l2-2-structure-dependency-cruiser` -> `m4l2-3-contributors-git` -> `m4l2-repo-map-synthesis` | The same map built step by step, one artifact at a time, so you can see what each evidence source adds. |
-| `/10x-research` | A question about one feature or area. The map covers breadth and takes no target; depth belongs to research. |
+| `/10x-domain-distillation` | One-run domain map. It writes the ubiquitous language with its sources, Core/Supporting/Generic subdomains, invariants and whether the code enforces them, model-vs-code drift, and a fix-first ranking to `context/domain/domain-distillation.md`, plus `context/domain/glossary.md`. Use `--replace` to refresh; the previous run moves to `context/archive/`. |
+| `m4l5-1-domain-distillation` | The same distillation as a single prompt, run step by step. |
+| `m4l5-2-invariant-aggregate-refactor` | A core business rule is enforced in many places or not at all. Plans a guardian aggregate that owns it. |
+| `m4l5-3-anti-corruption-layer` | An external dependency leaks into the domain. Plans an Anti-Corruption Layer around it. |
+| `/10x-shape` -> `/10x-roadmap` -> `/10x-research` -> `/10x-plan` | Feeding the `context/domain/` artifacts into the next cycle. |
 
 ### Hard rules
 
-- **Let tools collect evidence outside the context window.** Use git, the forge and graph tools to gather data, then interpret only their condensed output. Never read the repo file by file.
-- **Exclude the noise.** Leave out lockfiles, generated code, bulk formatting commits, bot commits and agent-authored commits when ranking activity.
-- **Unknowns are part of the map.** Mark what the evidence can't show as unknown instead of filling the gap with a guess.
+- **Discover the domain; don't assume it.** Start with no entity names, aggregates or paths, and cite where every term comes from (a document or the code).
+- **Produce a map or a plan, not code.** These artifacts don't modify production code; the change happens later through `/10x-plan` -> `/10x-implement`.
+- **Use the glossary's terms.** Once `context/domain/glossary.md` exists, use its terms in code, plans and conversations, and avoid the names it marks "don't call it".
 
 <!-- END @przeprogramowani/10x-cli -->

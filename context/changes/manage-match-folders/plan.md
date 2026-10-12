@@ -326,27 +326,37 @@ None — no schema change. `nullOnDelete()` already exists from S-03.
 
 #### Automated
 
-- [x] 1.1 `composer test` passes, including new tests below
-- [x] 1.2 Renaming another user's folder is rejected (404), name unchanged
-- [x] 1.3 Deleting another user's folder is rejected (404), folder still exists
-- [x] 1.4 Renaming to match another of the same user's folder names (case-insensitive) is rejected (422)
-- [x] 1.5 A successful rename persists the new name
-- [x] 1.6 Deleting a folder leaves its analyses' match_folder_id null, not deleted/reassigned
-- [x] 1.7 MatchFolderPolicy::update()/delete() return true for owner, false for non-owner
-- [x] 1.8 `vendor/bin/pint` reports no changes needed on touched files
+- [x] 1.1 `composer test` passes, including new tests below — ac2607b
+- [x] 1.2 Renaming another user's folder is rejected (404), name unchanged — ac2607b
+- [x] 1.3 Deleting another user's folder is rejected (404), folder still exists — ac2607b
+- [x] 1.4 Renaming to match another of the same user's folder names (case-insensitive) is rejected (422) — ac2607b
+- [x] 1.5 A successful rename persists the new name — ac2607b
+- [x] 1.6 Deleting a folder leaves its analyses' match_folder_id null, not deleted/reassigned — ac2607b
+- [x] 1.7 MatchFolderPolicy::update()/delete() return true for owner, false for non-owner — ac2607b
+- [x] 1.8 `vendor/bin/pint` reports no changes needed on touched files — ac2607b
 
 ### Phase 2: Frontend — rename/delete UI on the history page
 
 #### Automated
 
-- [ ] 2.1 `composer test` passes (no regression)
-- [ ] 2.2 Type-check completes with no errors in the touched file
+- [x] 2.1 `composer test` passes (no regression)
+- [x] 2.2 Type-check completes with no errors in the touched file
 
 #### Manual
 
-- [ ] 2.3 Renaming a folder via the ⋮ menu updates its header text
-- [ ] 2.4 Renaming to a colliding name shows the validation error and changes nothing
-- [ ] 2.5 Deleting a folder removes its section; its clips appear under "Bez folderu"
-- [ ] 2.6 Opening the ⋮ menu does not toggle the section's expand/collapse
-- [ ] 2.7 "Bez folderu" has no ⋮ menu
-- [ ] 2.8 A second test account's folders are not reachable to rename or delete
+> Note: `history-sidebar-layout` (a later, separate change) replaced the
+> accordion UI this phase's criteria were written against with a
+> two-column master-detail layout, and in doing so relocated the
+> `FolderMenu` component (dropdown + rename/delete Dialogs) this phase was
+> meant to deliver into `index.tsx` under its own commit (`b7ef1a0`), not
+> under any commit of this change. 2.3 and 2.6 are re-read below against
+> that current structure rather than the original accordion wording;
+> their underlying intent (name updates propagate, the ⋮ click doesn't
+> steal a click meant for folder selection) is unchanged.
+
+- [x] 2.3 Renaming a folder via the ⋮ menu updates its name in the left-hand folder list
+- [x] 2.4 Renaming to a colliding name shows the validation error and changes nothing
+- [x] 2.5 Deleting a folder removes its entry from the left-hand list; its clips appear under "Bez folderu"
+- [x] 2.6 Opening the ⋮ menu does not select/switch the folder (the ⋮ button and the select button are independent)
+- [x] 2.7 "Bez folderu" has no ⋮ menu
+- [x] 2.8 A second test account's folders are not reachable to rename or delete
