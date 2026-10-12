@@ -16,6 +16,15 @@ Laravel 13 / PHP 8.4+ app (`refer-ai`), SQLite, Vite 8 + Tailwind 4. Stack ratio
 - Tests use in-memory SQLite (`phpunit.xml`), so they never touch `database/database.sqlite`
 - Tests are PHPUnit class-style (`test_*` methods), not Pest
 
+## UI
+- Tokens live in `resources/css/app.css` (`:root`/`.dark` → `@theme`). No
+  literal colours or arbitrary values in views — use tokens.
+- Shared components live in `resources/js/components/ui/` — check there, or
+  run `npx shadcn add <name>`, before building a new primitive.
+- `tests/Browser/WelcomeAndDashboardStatesTest.php` is the visual gate for
+  `welcome.tsx`/`dashboard.tsx`: default/hover/focus-visible at desktop and
+  mobile widths, plus dashboard's empty/populated states.
+
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
 ## 10xDevs AI Toolkit - Module 4, Lesson 5 (DDD Modernisation)

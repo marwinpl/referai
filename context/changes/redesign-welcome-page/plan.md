@@ -439,26 +439,26 @@ rows; no new table/column.
 
 #### Automated
 
-- [x] 3.1 `composer test` passes (no regression)
-- [x] 3.2 `npm run types:check` completes with no TypeScript errors in the touched file
-- [x] 3.3 Hardcoded-value scan on `resources/js/pages/dashboard.tsx` returns 0 hits
+- [x] 3.1 `composer test` passes (no regression) — 76b38a1
+- [x] 3.2 `npm run types:check` completes with no TypeScript errors in the touched file — 76b38a1
+- [x] 3.3 Hardcoded-value scan on `resources/js/pages/dashboard.tsx` returns 0 hits — 76b38a1
 
 #### Manual
 
-- [x] 3.4 Visiting `/dashboard` with analyses shows up to 5 real recent analyses as cards, newest first
-- [x] 3.5 Visiting `/dashboard` as a brand-new player shows the empty state
-- [x] 3.6 "Wgraj klip" and "Historia" buttons still work unchanged
+- [x] 3.4 Visiting `/dashboard` with analyses shows up to 5 real recent analyses as cards, newest first — 76b38a1
+- [x] 3.5 Visiting `/dashboard` as a brand-new player shows the empty state — 76b38a1
+- [x] 3.6 "Wgraj klip" and "Historia" buttons still work unchanged — 76b38a1
 
 ### Phase 4: States, visual gate & guardrail rule
 
 #### Automated
 
-- [ ] 4.1 `composer test` passes (no regression)
-- [ ] 4.2 `npm run types:check` completes with no TypeScript errors
-- [ ] 4.3 Hardcoded-value scan on both `welcome.tsx` and `dashboard.tsx` returns 0 hits (re-run)
+- [x] 4.1 `composer test` passes (no regression)
+- [x] 4.2 `npm run types:check` completes with no TypeScript errors
+- [x] 4.3 Hardcoded-value scan on both `welcome.tsx` and `dashboard.tsx` returns 0 hits (re-run)
 
 #### Manual
 
-- [ ] 4.4 Kitchen sink (or screenshot spec) shows every applicable state for both pages at desktop and one mobile width
-- [ ] 4.5 Keyboard tab order reaches every interactive element on both pages with a visible focus ring
-- [ ] 4.6 `CLAUDE.md`'s new UI section is accurate and findable
+- [x] 4.4 Kitchen sink (or screenshot spec) shows every applicable state for both pages at desktop and one mobile width
+- [x] 4.5 Keyboard tab order reaches every interactive element on both pages with a visible focus ring
+- [x] 4.6 `CLAUDE.md`'s new UI section is accurate and findable
