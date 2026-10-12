@@ -1,7 +1,7 @@
 ---
 change_id: history-sidebar-layout
 title: Two-column history layout — folders on the left, cards on the right
-status: implemented
+status: impl_reviewed
 created: 2026-10-10
 updated: 2026-10-12
 ---

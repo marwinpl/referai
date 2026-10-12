@@ -178,6 +178,9 @@ horizontally scrollable row; `md:` classes switch it to a vertical column
 with a fixed width, matching the page's existing responsive conventions
 (no new breakpoint scheme). Folder items are `<button>`s with an
 `onClick` that updates the selection (not `Link`s — nothing navigates).
+The page's outer container also widens from `max-w-2xl` to `max-w-4xl`
+(noted during impl-review, F1) — the single-column accordion's width no
+longer fits a two-column layout.
 
 #### 4. Right-hand card panel
 
