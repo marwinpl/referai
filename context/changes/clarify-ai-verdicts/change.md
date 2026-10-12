@@ -1,9 +1,9 @@
 ---
 change_id: clarify-ai-verdicts
 title: Confidence-backed verdicts & meaningful error messages
-status: implementing
+status: impl_reviewed
 created: 2026-10-08
-updated: 2026-10-09
+updated: 2026-10-12
 ---
 
 ## Notes

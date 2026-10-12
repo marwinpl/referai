@@ -439,13 +439,16 @@ statements.
 
 #### 2. Types
 
-**File**: `resources/js/types/analysis.ts`
+**File**: `resources/js/pages/analyses/show.tsx` (`AnalysisData` type),
+`resources/js/pages/analyses/index.tsx` (`AnalysisListItem` type) —
+corrected during impl-review (F1): `resources/js/types/analysis.ts` only
+ever held `AnalysisStatus`/`Verdict`, never a shared `AnalysisData`/
+`AnalysisListItem` type to edit.
 
-**Intent**: Carry `confidence` through the shared type surface both pages
-already import from.
+**Intent**: Carry `confidence` through each page's own local type.
 
-**Contract**: Add `confidence: string | null` to the type(s) consumed by both
-pages (matching Phase 2's string-typed decimal cast).
+**Contract**: Add `confidence: string | null` to both pages' own
+pre-existing local type (matching Phase 2's string-typed decimal cast).
 
 #### 3. Result page
 
@@ -628,15 +631,15 @@ What We're NOT Doing).
 
 #### Automated
 
-- [x] 3.1 composer test passes (Dusk included)
-- [x] 3.2 npm run check passes on touched files
-- [x] 3.3 npm run types:check compiles with no new errors
+- [x] 3.1 composer test passes (Dusk included) — 9f30be0
+- [x] 3.2 npm run check passes on touched files — 9f30be0
+- [x] 3.3 npm run types:check compiles with no new errors — 9f30be0
 
 #### Manual
 
-- [x] 3.4 Each of the three cannot_assess reasons shows its own specific sentence
-- [x] 3.5 Confidence percentage renders correctly; low-confidence badge appears only below 50%
-- [x] 3.6 gemini_unavailable and gemini_invalid_response read distinctly from each other and from rate-limit/interrupted
+- [x] 3.4 Each of the three cannot_assess reasons shows its own specific sentence — 9f30be0
+- [x] 3.5 Confidence percentage renders correctly; low-confidence badge appears only below 50% — 9f30be0
+- [x] 3.6 gemini_unavailable and gemini_invalid_response read distinctly from each other and from rate-limit/interrupted — 9f30be0
 
 ### Phase 4: Real-World Verification
 
