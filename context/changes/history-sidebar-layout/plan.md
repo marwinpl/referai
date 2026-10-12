@@ -302,17 +302,17 @@ None — no schema, data, or API shape changes. Existing `Analysis`/
 
 #### Automated
 
-- [x] 1.1 composer test passes unchanged
-- [x] 1.2 New HistoryFolderSelectionTest Dusk test passes (click → cards swap → URL update)
-- [x] 1.3 npm run check passes on touched file
-- [x] 1.4 npm run types:check compiles with no new errors
+- [x] 1.1 composer test passes unchanged — b7ef1a0
+- [x] 1.2 New HistoryFolderSelectionTest Dusk test passes (click → cards swap → URL update) — b7ef1a0
+- [x] 1.3 npm run check passes on touched file — b7ef1a0
+- [x] 1.4 npm run types:check compiles with no new errors — b7ef1a0
 
 #### Manual
 
-- [x] 1.5 "Bez folderu" always first in the list; default selection is the truly most-recent folder
-- [x] 1.6 Clicking a folder swaps cards instantly with no reload; URL's ?folder= updates
-- [x] 1.7 Reloading with ?folder=<id> in the URL opens directly to that folder
-- [x] 1.8 Invalid/stale ?folder= value falls back to the default selection
-- [x] 1.9 Rename preserves selection; deleting the selected folder falls back to the default
-- [x] 1.10 Mobile viewport shows a horizontally scrollable chip row; every folder reachable
-- [x] 1.11 ⋮ rename/delete menu reachable from the list without selecting the folder first
+- [x] 1.5 "Bez folderu" always first in the list; default selection is the truly most-recent folder — b7ef1a0
+- [x] 1.6 Clicking a folder swaps cards instantly with no reload; URL's ?folder= updates — b7ef1a0
+- [x] 1.7 Reloading with ?folder=<id> in the URL opens directly to that folder — b7ef1a0
+- [x] 1.8 Invalid/stale ?folder= value falls back to the default selection — b7ef1a0
+- [x] 1.9 Rename preserves selection; deleting the selected folder falls back to the default — b7ef1a0
+- [x] 1.10 Mobile viewport shows a horizontally scrollable chip row; every folder reachable — b7ef1a0
+- [x] 1.11 ⋮ rename/delete menu reachable from the list without selecting the folder first — b7ef1a0
